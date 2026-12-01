@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Smart Inventory V1.5</title>
+<title>Smart Inventory V1.6.1</title>
 <style>
 :root{
   --primary:#1d63b8;
@@ -728,15 +728,31 @@ body.scroll-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden;over
 }
 @media(prefers-reduced-motion:reduce){body #nav{transition:none}}
 
+
+/* V1.6.1 compact count layout and shared search */
+@media(max-width:960px){body #nav,body.has-multi-nav #nav{left:0;right:auto;border-left:0;border-right:1px solid var(--line);box-shadow:12px 0 32px #13223825;transform:translateX(-105%)}body.menu-open #nav{transform:translateX(0)}.top{gap:7px}.brand-text{font-size:17px}.brand-text small{font-size:11.5px}.brand-mark{width:32px;height:32px}.top .menu-toggle{background:white;box-shadow:none}}
+@media(max-width:360px){.brand-mark{display:none}.brand-text{font-size:16px}.brand-text small{font-size:10.5px}}
+#nav .nav-account{padding:10px 12px;background:var(--surface-soft);border:1px solid var(--line);border-radius:10px;margin:3px 0 8px;overflow-wrap:anywhere}
+#nav .nav-logout{margin-top:auto;border-top:1px solid var(--line);padding-top:10px;flex-shrink:0}#nav .nav-logout button{color:var(--ink-2);border:1px solid var(--line-strong);background:#fff}#nav .nav-logout small{display:block;text-align:center;margin-top:6px}
+.search-box{min-width:0}.search-box input{padding-right:49px!important}.search-clear{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:40px;min-height:40px;padding:0;border:0;background:transparent;color:var(--muted);box-shadow:none;font-size:23px;z-index:1}.search-clear:active{transform:translateY(-50%)}.search-clear svg{width:21px;height:21px}.search-box input::-webkit-search-cancel-button{display:none}
+.count-intro{margin-bottom:12px}.count-intro h1{margin:0;font-size:22px}.save-state{font-size:13px;font-weight:700;color:var(--green)}.save-state.failed{color:var(--red)}.count-intro .bar{margin:6px 0 0;height:6px}.count-intro .row{gap:5px}.count-tabs{display:flex;gap:3px;background:#e4ecf6;padding:4px;border-radius:12px;margin:0 0 12px}.count-tabs button{flex:1;background:transparent;border:1px solid transparent;color:var(--muted);min-height:42px}.count-tabs button.selected{background:white;color:var(--primary);border-color:var(--primary-border);box-shadow:var(--shadow-sm)}.count-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.count-content{min-width:0}.room-picker{min-width:0}.room-toggle{width:100%;justify-content:space-between;color:var(--primary);background:white;font-size:15px}.room-picker .side{position:static;margin-top:5px;grid-template-columns:repeat(auto-fill,minmax(83px,1fr));padding:7px;gap:5px}.room-picker .side button{min-height:44px;font-size:14px}.count-area-heading{margin:4px 0 8px}.count-area-heading h2{margin:0;font-size:19px}.count-area-heading button{min-height:44px}.count-search{margin-bottom:5px}.count-filter{margin:3px 0 9px}.diff-toggle{display:flex;align-items:center;gap:6px;margin:0;font-size:14px;min-height:36px}.count-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;align-items:stretch}.count-cell{min-width:0}.count-cell.wide{grid-column:span 2}.count-cell>.card{margin:0;height:100%;padding:10px;min-width:0;display:flex;flex-direction:column;gap:6px;box-shadow:none}.count-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:4px;flex-wrap:wrap;min-width:0}.count-card-head h3{font-size:16px;line-height:1.3;flex:1 1 70px;min-width:0;overflow-wrap:anywhere}.expected-tag{display:inline-block;border:1px solid var(--primary-border);background:var(--primary-soft);color:var(--primary);padding:1px 5px;border-radius:6px;font-size:12px;font-weight:700;line-height:1.55;white-space:nowrap}.count-loc{font-size:12px}.count-stepper{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:2px;align-items:center;padding:2px;background:#f6f9fd;margin-top:auto}.count-stepper button{width:44px;min-width:44px;min-height:44px;font-size:22px;padding:0}.count-stepper .qty-input{width:100%;min-width:0;max-width:none;font-size:23px;padding:0;min-height:44px}.count-status{display:flex;gap:5px;margin-top:auto}.count-status button{flex:1;min-width:0;padding:6px;font-size:15px;min-height:44px}.count-difference{font-size:12px;color:var(--amber);font-weight:700;line-height:1.3}.count-cell>.card.has-diff{border-color:var(--amber-border);background:#fffaf0}.count-cell>.card.is-ok{border-color:var(--green-border)}.count-cell .notice{margin-top:3px;padding:8px}.count-cell details{margin-top:3px}.count-cell .chk-grid{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}.count-cell label{margin-top:3px}
+@media(min-width:1200px){.count-layout{grid-template-columns:175px minmax(0,1fr);align-items:start}.room-picker{position:sticky;top:78px}.room-picker .side{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1270px) and (min-width:641px){.count-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.count-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.count-cell>.card{padding:8px;gap:5px}.count-cell.wide{grid-column:1/-1}.count-intro h1{font-size:20px}.count-card-head h3{font-size:15px}.count-stepper{grid-template-columns:44px minmax(0,1fr) 44px}.count-stepper .qty-input{font-size:22px}.count-intro{margin-bottom:8px}.count-tabs{margin-bottom:8px}.count-area-heading{margin:0 0 6px}body .sticky{z-index:8}.count-cell .notice{font-size:14px}}
+@media(max-width:350px){.count-grid{grid-template-columns:1fr}.count-cell.wide{grid-column:1/-1}}
+.login-screen{min-height:100dvh;display:flex;justify-content:center;align-items:center;padding:24px 16px}.login-card{width:min(420px,100%);background:white;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow)}.login-brand{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;margin-bottom:16px}.login-brand .brand-mark{display:flex;width:56px;height:56px;font-size:28px}.login-brand h1{margin:0}.login-card .primary{width:100%;margin-top:16px}.login-note{background:var(--primary-soft);padding:10px 12px;border-radius:10px;font-size:14px;margin-top:12px}.password-wrap{position:relative}.password-wrap input{padding-right:62px}.password-wrap button{position:absolute;right:4px;top:4px;min-height:36px;padding:4px 8px;font-size:13px}.login-error{color:var(--red);font-size:14px;margin-top:8px}.logged-out .top,.logged-out .shell{display:none}.logged-out .toast{bottom:20px}
+
+@media(min-width:961px){#nav{position:sticky;top:70px;align-self:start;max-height:calc(100dvh - 70px);min-height:calc(100dvh - 70px);overflow-y:auto;overscroll-behavior:contain}#nav>button{flex-shrink:0}}
 </style>
 </head>
 <body>
 <header class="top">
+  <button id="menuToggle" type="button" class="menu-toggle" aria-label="開啟功能選單" aria-controls="nav" aria-expanded="false" onclick="toggleMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+
   <div class="brand">
     <span class="brand-mark">✚</span>
-    <div class="brand-text">Smart Inventory <small>智慧護理點班管理系統 · V1.5 原型</small></div>
+    <div class="brand-text">Smart Inventory <small>智慧護理點班管理系統 · V1.6.1 原型</small></div>
   </div>
-  <button id="menuToggle" type="button" class="menu-toggle" aria-label="開啟功能選單" aria-controls="nav" aria-expanded="false" onclick="toggleMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <div class="top-controls">
     <select id="role" aria-label="角色" onchange="switchRole(this.value)">
       <option value="nurse">護理師前台</option>
@@ -755,6 +771,7 @@ body.scroll-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden;over
   <nav id="nav"></nav>
   <main id="main"></main>
 </div>
+<section id="loginScreen" class="login-screen" hidden></section>
 <div id="menuScrim" class="menu-scrim" hidden onclick="closeMenu()"></div>
 <dialog id="dlg" aria-labelledby="dialogTitle"></dialog>
 <div id="toast" class="toast" hidden></div>
@@ -803,7 +820,7 @@ function seed(){
 }
 
 let db;
-try{db=JSON.parse(localStorage.getItem('smart_inventory_v15'))||JSON.parse(localStorage.getItem('smart_inventory_v14'))||JSON.parse(localStorage.getItem('smart_inventory_v13'))||JSON.parse(localStorage.getItem('smart_inventory_v12'))||seed()}catch(e){db=seed()}
+try{db=JSON.parse(localStorage.getItem('smart_inventory_v16'))||JSON.parse(localStorage.getItem('smart_inventory_v15'))||JSON.parse(localStorage.getItem('smart_inventory_v14'))||JSON.parse(localStorage.getItem('smart_inventory_v13'))||JSON.parse(localStorage.getItem('smart_inventory_v12'))||seed()}catch(e){db=seed()}
 if(!db||!db.units||!Object.keys(db.units).length)db=seed();
 const defaultCatalog=()=>[{id:'cat_pump',name:'智慧輸液幫浦',aliases:['Smart Pump','SM pump']},{id:'cat_bp',name:'血壓計',aliases:['BP monitor','血壓機']},{id:'cat_thermo',name:'耳溫槍',aliases:['耳溫計']}];db.catalog??=defaultCatalog();
 let role='nurse' ,unit='12B',shift=['大夜班','白班','小夜班'][new Date().getHours()<8?0:new Date().getHours()<16?1:2],page='home',group='全單位',area='',view='area',filter='',actor='',stream=null;
@@ -813,12 +830,12 @@ const U=()=>db.units[unit],
   key=(g=group)=>[unit,day(),shift,g].join('|'),
   S=()=>db.sessions[key()];
 
-function save(){try{localStorage.setItem('smart_inventory_v15',JSON.stringify(db))}catch(e){notify('本機儲存失敗，請匯出備份')}}
+function save(){try{localStorage.setItem('smart_inventory_v16',JSON.stringify(db));storageOK=true;return true}catch(e){storageOK=false;notify('本機儲存失敗，請匯出備份');return false}}
 function log(action,detail,person=actor){db.logs.unshift({time:now(),unit,action,detail,person});save()}
 function notify(t){let el=$('dlg').open?$('dialogToast'):$('toast');if(!el)el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(window.tt);window.tt=setTimeout(()=>el.hidden=true,4000)}
 
-function switchRole(v){role=v;page='home';filter='';render()}
-function switchUnit(v){unit=v;page='home';group='全單位';area='';actor='';filter='';render()}
+function switchRole(v){role=v;actor='';page='home';filter='';countDiff=false;render();window.scrollTo(0,0)}
+function switchUnit(v){unit=v;page='home';group='全單位';area='';actor='';filter='';countDiff=false;render();window.scrollTo(0,0)}
 function go(p){page=p;filter='';render();window.scrollTo(0,0)}
 let lockedY=0,lockedBy=new Set(),menuOpen=false,dialogOrigin=null;
 function lockPage(which){if(lockedBy.has(which))return;if(!lockedBy.size){lockedY=window.scrollY;document.body.style.top=-lockedY+'px';document.documentElement.classList.add('scroll-locked');document.body.classList.add('scroll-locked')}lockedBy.add(which)}
@@ -921,7 +938,7 @@ function start(g){
       }
       db.sessions[key()]={unit,day:day(),shift,group:g,owner:id,name:personName(id),start:now(),status:'進行中',items,rows,roomsDone:[]};
     }
-    area=U().areas[0]||'';view='area';countQuery='';
+    area=U().areas[0]||'';view='area';countQuery='';countDiff=false;roomsCollapsed=window.innerWidth<=640;
     page='count';
     save();
     render();
@@ -940,7 +957,7 @@ function render(){
   document.body.classList.toggle('has-multi-nav',isMulti);
   $('nav').innerHTML='<div class="nav-heading"><b>功能選單</b><button type="button" aria-label="關閉功能選單" onclick="closeMenu()">✕</button></div>'+menus.map(([p,t])=>`<button type="button" class="${page===p?'active':''}" onclick="go('${p}')">${navIcon(p)}<span>${t.replace(/^[⌂☑⌕⇄◷] /,'')}</span></button>`).join('');
   let f={home:home,count:countPage,search:searchPage,network:networkPage,move:movePage,history:historyPage,cases:casesPage,items:itemsPage,settings:settingsPage,staff:staffPage,logs:logsPage,units:unitsPage,heads:headsPage,dictionary:dictionaryPage,reasons:reasonPage}[page]||home;
-  $('main').innerHTML=f()+`<p class="foot">V1.5 互動原型 · 12B／9A 匯入清單 · 急診示範資料 · 本機儲存 · 非正式醫院系統</p>`;
+  $('main').innerHTML=f()+`<p class="foot">V1.6.1 互動原型 · 12B／9A 匯入清單 · 急診示範資料 · 本機儲存 · 非正式醫院系統</p>`;
 }
 
 function home(){
@@ -990,51 +1007,22 @@ function home(){
 function countPage(){
   let s=S();
   if(!s||s.owner!==actor||s.status==='已完成'){
-    return title('點班作業','請選擇組別並辨識員編開始或繼續點班')
-      +`<div class="card-grid">`+groups().map(g=>{
-        let gs=db.sessions[key(g)];
-        return card(`<div class="row between">
-          <div><h3>${esc(g)}</h3><small>${gs?esc(gs.name)+' · '+gs.status:'尚未開始'}</small></div>
-          ${btn('進入點班',`start(${js(g)})`,'primary')}
-        </div>`);
-      }).join('')+`</div>`;
+    return title('點班作業','請選擇組別並辨識員編開始或繼續點班')+`<div class="card-grid">`+groups().map(g=>{let gs=db.sessions[key(g)];return card(`<div class="row between"><div><h3>${esc(g)}</h3><small>${gs?esc(gs.name)+' · '+gs.status:'尚未開始'}</small></div>${btn(gs?.status==='已完成'?'查看紀錄':'進入點班',`start(${js(g)})`,'primary')}</div>`)}).join('')+`</div>`;
   }
-
   let p=progress(s),isArea=['area','mixed'].includes(U().mode),pct=p[1]?Math.round(p[0]/p[1]*100):0;
-  let allAreas=[...new Set([...U().areas,...Object.values(s.rows).map(r=>r.loc)])];
-  if(!allAreas.includes(area))area=allAreas[0];
-  let allRows=Object.entries(s.rows).filter(([k,r])=>!isArea||view==='item'||r.loc===area); let rows=allRows.filter(([k,r])=>countMatch(s,r));
-
-  let html=title(esc(group)+'｜點班作業',esc(s.name)+'（'+esc(s.owner)+'）· 已確認 '+p[0]+' / '+p[1]+'（'+pct+'%）');
-  html+=`<div class="toolbar">
-    ${btn('返回／暫存',"go('home')",'ghost')}
-    ${isArea?btn(view==='area'?'切換依物品檢視':'切換依區域檢視',"view=view==='area'?'item':'area';render()",'ghost'):''}
-    ${isArea&&view==='area'?btn('＋ 新增現場物品','addRoom()'):''}
-  </div>`;
-  html+=`<div class="search-box"><input id="countQuery" placeholder="搜尋物品名稱或設備編號" value="${esc(countQuery)}" oninput="changeCountQuery(this.value)"></div>`;
-  html+=`<div class="bar ${p[0]===p[1]&&p[1]?'bar-done':''}" style="margin-bottom:14px"><span style="width:${pct}%"></span></div>`;
-
-  let cardsHtml=rows.length
-    ?`<div class="card-grid">${rows.map(([k,r])=>rowCard(k,r,s.items.find(i=>i.id===r.item))).join('')}</div>`
-    :card(`<p class="muted" style="margin:0">目前沒有符合的物品。</p>`);
-
+  let allAreas=[...new Set([...U().areas,...Object.values(s.rows).map(r=>r.loc)])];if(!allAreas.includes(area))area=allAreas[0];
+  let allRows=Object.entries(s.rows).filter(([k,r])=>!isArea||view==='item'||r.loc===area);
+  let html=`<section class="count-intro"><div class="row between"><h1>${esc(group)}｜點班作業</h1><span id="saveState" class="save-state">${storageOK?'✓ 已暫存':'暫存失敗'}</span></div><div class="row between"><small>${esc(s.name)}（${esc(s.owner)}）</small><small id="countProgress">已確認 ${p[0]} / ${p[1]}（${pct}%）</small></div><div class="bar" id="countBar"><span style="width:${pct}%"></span></div></section>`;
+  if(isArea)html+=`<div class="count-tabs" role="group" aria-label="點班檢視"><button aria-pressed="${view==='area'}" class="${view==='area'?'selected':''}" onclick="switchCountView('area')">區域點班</button><button aria-pressed="${view==='item'}" class="${view==='item'?'selected':''}" onclick="switchCountView('item')">物品點班</button></div>`;
+  let search=`<div class="search-box count-search"><input id="countQuery" placeholder="搜尋物品名稱或設備編號" value="${esc(countQuery)}" oninput="changeCountQuery(this.value)"></div><div class="row between count-filter"><label class="diff-toggle"><input type="checkbox" ${countDiff?'checked':''} onchange="setCountDiff(this.checked)">只看數量差異</label><small id="diffCount"></small></div>`;
+  let cardsHtml=`<div class="count-grid" id="countGrid">${allRows.map(([k,r])=>`<div class="count-cell ${s.items.find(i=>i.id===r.item)?.serial||s.items.find(i=>i.id===r.item)?.strict||(s.items.find(i=>i.id===r.item)?.bed&&(U().beds[r.loc]||[]).length)?'wide':''}" data-count-key="${esc(k)}">${rowCard(k,r,s.items.find(i=>i.id===r.item))}</div>`).join('')}</div><p class="empty-state" id="countEmpty" hidden>目前沒有符合的物品。</p><div id="countIncoming">${incomingPanel(s,isArea&&view==='area'?area:'')}</div>`;
   if(isArea&&view==='area'){
     let areaDone=s.roomsDone.includes(area);
-    let content=`<div class="row between" style="margin-bottom:10px">
-      <h2 style="margin:0">${esc(area)} ${areaDone?pill('✓ 本區已完成','pill-ok'):pill('點班中','pill-info')}</h2>
-      <small>本區 ${allRows.filter(([,r])=>r.ok).length} / ${allRows.length} 項已確認</small>
-    </div>`+cardsHtml+incomingPanel(s,area);
-    html+=`<div class="split">
-      <div class="side">${allAreas.map(a=>{
-        let done=s.roomsDone.includes(a);
-        return `<button type="button" class="${a===area?'active':done?'done':''}" onclick="area=${js(a)};render()">${esc(a)}${done?' ✓':''}</button>`;
-      }).join('')}</div>
-      <div>${content}</div>
-    </div>`;
-    html+=`<div class="sticky">${btn(areaDone?'本區已完成':'完成本區點班','finishArea()','good')}${btn('核對並送出','review()','primary')}</div>`;
+    let side=`<div class="room-picker"><button class="room-toggle" aria-expanded="${!roomsCollapsed}" onclick="roomsCollapsed=!roomsCollapsed;render()"><span>區域／病室：${esc(area)}</span><span>${roomsCollapsed?'展開 ▾':'收合 ▴'}</span></button><div class="side" ${roomsCollapsed?'hidden':''}>${allAreas.map(a=>`<button type="button" data-room="${esc(a)}" class="${a===area?'active':s.roomsDone.includes(a)?'done':''}" onclick="selectCountArea(${js(a)})">${esc(a)}${s.roomsDone.includes(a)?' ✓':''}</button>`).join('')}</div></div>`;
+    let content=`<div class="row between count-area-heading"><div><h2>${esc(area)}</h2><small id="areaProgress">本區 ${allRows.filter(([,r])=>r.ok).length} / ${allRows.length} 項已確認</small></div>${btn('＋ 新增物品','addRoom()','sm')}</div>`+search+cardsHtml;
+    html+=`<div class="count-layout">${side}<div class="count-content">${content}</div></div><div class="sticky">${btn(areaDone?'本區已完成':'完成本區點班','finishArea()',areaDone?'good':'')}${btn('核對並送出','review()','primary')}</div>`;
   }else{
-    html+=cardsHtml+incomingPanel(s,'');
-    html+=`<div class="sticky">${isArea?btn('確認目前物品清單','finishVisible()','good')+btn('核對並送出','review()','primary'):btn('核對並送出','finishAll()','primary')}</div>`;
+    html+=search+cardsHtml+`<div class="sticky">${isArea?btn('確認目前物品清單','finishVisible()','good')+btn('核對並送出','review()','primary'):btn('核對並送出','finishAll()','primary')}</div>`;
   }
   return html;
 }
@@ -1042,35 +1030,19 @@ function countPage(){
 function rowCard(k,r,i){
   if(!i)return '';
   let isAb=i.mode==='status'&&r.statusChecked&&r.status==='異常';
+  let bedNeeded=i.bed&&(U().beds[r.loc]||[]).length;
   let controls=i.mode==='status'
-    ?`<div class="row" style="margin-top:10px">
-        ${btn('✓ 正常',`statusRow(${js(k)},'正常')`,r.statusChecked&&r.status==='正常'?'good':'')}
-        ${btn('⚠ 異常',`statusRow(${js(k)},'異常')`,r.statusChecked&&r.status==='異常'?'danger':'')}
-      </div>`
-    :`<div class="row between" style="margin-top:10px">
-        <div class="count-control"><small>實際數量</small><div class="stepper">
-          ${btn('−',`adjust(${js(k)},-1)`)}
-          <input class="qty-input" aria-label="實際數量" type="number" min="0" step="1" value="${r.q}" onchange="setQty(${js(k)},this.value)">
-          ${btn('＋',`adjust(${js(k)},1)`)}
-          <span class="unit-txt">${esc(i.unit)}</span>
-        </div></div>
-        
-      </div>`;
-
-  let badge=isAb?pill('異常','pill-bad'):i.mode==='status'?(r.statusChecked?pill('已選擇','pill-ok'):pill('請選擇','pill-warn')):'';
-  return card(`<div>
-    <div class="row between">
-      <h3>${esc(i.name)}</h3>
-      ${badge}
-    </div>
-    <p class="muted" style="margin-top:4px">${esc(r.loc)} · ${i.mode==='multi'?'全單位應有':'應有'} ${i.mode==='multi'?i.qty:r.old} ${esc(i.unit)}</p>
-  </div>
-  ${controls}
-  ${i.bed&&(U().beds[r.loc]||[]).length?field('床號',`<select onchange="setBed(${js(k)},this.value)"><option value="">選擇床號</option>${(U().beds[r.loc]||[]).map(b=>`<option ${r.bed===b?'selected':''}>${esc(b)}</option>`).join('')}</select>`):''}
-  ${i.serial?`<details><summary>設備編號（${r.ids.length} 台）${i.strict?' · 需逐台核對':''}</summary>
+    ?`<div class="row count-status">${btn('正常',`statusRow(${js(k)},'正常')`,r.statusChecked&&r.status==='正常'?'good':'')}${btn('異常',`statusRow(${js(k)},'異常')`,r.statusChecked&&r.status==='異常'?'danger':'')}</div>`
+    :`<div class="stepper count-stepper">${btn('−',`adjust(${js(k)},-1)`)}<input class="qty-input" aria-label="${esc(i.name)} 實際數量" type="number" inputmode="numeric" min="0" step="1" value="${r.q}" onchange="setQty(${js(k)},this.value)" onkeydown="if(event.key==='Enter')this.blur()">${btn('＋',`adjust(${js(k)},1)`)}</div>`;
+  let badge=i.mode==='status'?(r.statusChecked?pill(esc(r.status),isAb?'pill-bad':'pill-ok'):pill('待選擇','pill-warn')):`<span class="expected-tag" title="${i.mode==='multi'?'全單位應有數量':'應有數量'}">${i.mode==='multi'?i.qty:Math.max(0,i.qty-external(i))}${esc(i.unit)}</span>`;
+  let showLoc=!['area','mixed'].includes(U().mode)||view==='item';
+  return card(`<div class="count-card-head"><h3>${esc(i.name)}</h3>${badge}</div>
+    ${showLoc?`<small class="count-loc">${esc(r.loc)}</small>`:''}
+    ${controls}<small class="count-difference" hidden></small>
+    ${bedNeeded?field('床號',`<select onchange="setBed(${js(k)},this.value)"><option value="">選擇床號</option>${(U().beds[r.loc]||[]).map(b=>`<option ${r.bed===b?'selected':''}>${esc(b)}</option>`).join('')}</select>`):''}
+    ${i.serial?`<details><summary>設備編號（${r.ids.length} 台）${i.strict?' · 需逐台核對':''}</summary>
     ${r.ids.map(id=>`<div class="row between" style="padding:4px 0;border-bottom:1px dashed var(--line)"><span>${esc(id)}</span>${btn('移除',`removeID(${js(k)},${js(id)})`,'sm danger')}</div>`).join('')}
-    <div style="margin-top:8px">${(['area','mixed'].includes(U().mode)&&view==='area')?'':btn('手動選擇設備',`manualDevice(${js(r.loc)})`,'sm ghost')}</div>
-  </details>`:''}`,isAb?'is-bad':r.ok?'is-ok':'');
+    <div style="margin-top:8px">${(['area','mixed'].includes(U().mode)&&view==='area')?'':btn('手動選擇設備',`manualDevice(${js(r.loc)})`,'sm ghost')}</div></details>`:''}`,`compact-count ${i.strict||i.serial||bedNeeded?'count-wide':''} ${isAb?'is-bad':r.ok?'is-ok':''}`);
 }
 
 function editRow(k,fn){let s=S();fn(s.rows[k]);s.roomsDone=s.roomsDone.filter(a=>a!==s.rows[k].loc);save();render()}
@@ -1856,7 +1828,7 @@ networkPage=function(){if(!db.catalog.some(c=>c.id===netCat&&c.open))netCat='';r
 networkResults=function(){let c=db.catalog.find(x=>x.id===netCat&&x.open);if(!c){let hits=netMatches();return hits.length?`<div class="card-grid">${hits.map(c=>`<button class="equip-card" onclick="selectNet(${js(c.id)})">${equipmentIcon(c)}<b>${esc(c.name)}</b><small>查看各單位</small></button>`).join('')}</div>`:card('<p class="muted">沒有符合且已開放查詢的項目</p>')}
  let units=Object.entries(db.units).map(([un,u])=>{let items=u.items.filter(i=>i.active&&catalogFor(i)?.id===c.id),parts=[];for(let i of items){let last=Object.values(db.sessions).filter(s=>s.unit===un&&s.status==='已完成'&&s.result?.some(r=>r.i.id===i.id)).sort((a,b)=>(b.end||'').localeCompare(a.end||''))[0];let changed=last&&db.moves.some(m=>m.unit===un&&m.item===i.id&&(m.time>=last.end||(m.returnTime||'')>=last.end));let tracked=last&&db.cases.some(x=>x.unit===un&&x.item===i.id&&x.history.some(h=>h.time>=last.end&&/^(找到|借出|送修) /.test(h.text)));let scanned=last&&db.logs.some(l=>l.unit===un&&l.time>=last.end&&l.action==='掃描位置確認'&&u.devices.some(d=>d.item===i.id&&l.detail.startsWith(d.id+' ')));let r=last?.result.find(r=>r.i.id===i.id);let reliable=last&&!changed&&!tracked&&!scanned;let rows=reliable?Object.values(last.rows).filter(r=>r.item===i.id&&r.ok):[];let pub=rows.filter(r=>(u.roomTypes?.[r.loc]||((u.beds[r.loc]||[]).length?'multi':r.loc.endsWith('房')?'single':'area'))==='area');parts.push({i,last,count:reliable?pub.reduce((n,r)=>n+r.q,0):null,pub,room:reliable?rows.filter(r=>!pub.includes(r)).reduce((n,r)=>n+r.q,0):null,out:db.moves.filter(m=>m.unit===un&&m.item===i.id&&!m.closed&&['借出','送修'].includes(m.type)).reduce((n,m)=>n+m.qty,0)})}return {un,parts,count:parts.length?parts.some(p=>p.count===null)?null:parts.reduce((n,p)=>n+p.count,0):0}}).sort((a,b)=>(b.count===null?0.5:b.count)-(a.count===null?0.5:a.count)||Number(b.parts.length>0)-Number(a.parts.length>0));
  return `<div class="row" style="margin-bottom:12px">${btn('返回設備清單',"netCat='';filter='';render()",'ghost')}<h2 style="margin:0">${esc(c.name)}</h2></div><div class="card-grid">${units.map(h=>card(`<div class="row between"><h3>${esc(h.un)}</h3>${h.count===null?pill('尚待核對','pill-warn'):pill('未在病室 '+h.count,h.count?'pill-ok':'')}</div>${h.parts.length?h.parts.map(p=>`<div style="margin-top:8px"><b>${esc(p.i.name)}</b><p class="muted">應有 ${p.i.qty} · 病室內 ${p.room??'—'} · 借出／送修 ${p.out}</p>${p.pub.filter(r=>r.q>0).map(r=>`<p>${esc(r.loc)}：${r.q} ${esc(p.i.unit)}</p>`).join('')}<small>${p.last?'最近點班：'+esc(p.last.end):'尚無已完成點班'}</small>${p.count===null?'<p class="muted">尚未核對或點班後有異動</p>':''}</div>`).join(''):'<p class="muted">本單位尚未設定此設備</p>'}`)).join('')}</div>`};
-const oldGo=go;go=function(p){closeMenu(false);if(p==='network')netCat='';if(p==='count')countQuery='';oldGo(p)};
+const oldGo=go;go=function(p){closeMenu(false);if(p==='network')netCat='';if(p==='count'){countQuery='';countDiff=false}oldGo(p)};
 // Keep home, search, and history borrowing displays consistent with movement records.
 const oldSearchPage=searchPage;searchPage=function(){let html=oldSearchPage();let incoming=incomingMoves();return html+(incoming.length?`<h2 class="section">其他單位借入</h2>`+incoming.map(m=>card(`<div class="row between"><b>${esc(m.name)}</b>${pill('借入 '+m.qty,'pill-info')}</div><p>來源：${esc(m.unit)} · ${esc(m.borrowLoc||'位置尚未登記')}</p>${btn('追蹤歷程',`moveTrail(${js(m.id)})`,'sm ghost')}`)).join(''):'')};
 
@@ -1880,6 +1852,38 @@ function init15(){
   db.import9a15={added,matched,retired,removed,time:now()};
   db.logs.unshift({time:now(),unit:'9A',action:'9A 器材清單匯入',detail:'新增 '+added+' 項；保留同名設定 '+matched+' 項；停用舊示範 '+retired.length+' 項',person:'系統'});
 }
+
+
+// V1.6.1 shared UI; V1.5 data and business rules remain authoritative.
+let storageOK=true,countDiff=false,roomsCollapsed=window.innerWidth<=640;
+let loggedIn=false;try{loggedIn=sessionStorage.getItem('si16_demo_login')==='yes';if(loggedIn){let last=JSON.parse(sessionStorage.getItem('si16_demo_context')||'{}');if(['nurse','head','admin'].includes(last.role))role=last.role;if(db.units[last.unit])unit=last.unit;if(['白班','小夜班','大夜班'].includes(last.shift))shift=last.shift}}catch(e){}
+const loginIcon='<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5M15 12H3M12 3h8v18h-8"/></svg>';
+function loginPage(){document.body.classList.add('logged-out');$('loginScreen').hidden=false;$('loginScreen').innerHTML=`<div class="login-card"><div class="login-brand"><span class="brand-mark">✚</span><h1>Smart Inventory</h1><b>智慧護理點班管理系統</b><small>V1.6.1 模擬登入</small></div><form onsubmit="event.preventDefault();demoLogin()"><label>測試身分</label><select id="loginRole" onchange="loginFields()"><option value="nurse">護理師</option><option value="head">護理長</option><option value="admin">管理者</option></select><div id="loginUnitWrap"><label>單位</label><select id="loginUnit" onchange="loginFields(false)">${Object.keys(db.units).map(u=>`<option ${u===unit?'selected':''}>${esc(u)}</option>`).join('')}</select></div><label>登入帳號</label><input id="loginAccount" autocomplete="username" required><label>密碼</label><div class="password-wrap"><input id="loginPassword" type="password" autocomplete="current-password" required><button type="button" onclick="toggleDemoPassword(this)">顯示</button></div><div class="login-note" id="loginHint"></div><p class="login-error" id="loginError" role="alert"></p><button type="submit" class="primary">登入系統</button></form><p class="foot">僅供原型測試，非正式身分驗證；尚未連接 Supabase。</p></div>`;loginFields()}
+function loginFields(){let r=$('loginRole').value,un=$('loginUnit').value;let a=r==='nurse'?(db.units[un].account||un):r==='head'?(db.heads[0]?.id||'head01'):'admin';$('loginUnitWrap').hidden=r!=='nurse';$('loginAccount').value=a;$('loginHint').textContent='測試帳號：'+a+'　密碼：demo123';$('loginError').textContent=''}
+function toggleDemoPassword(b){let x=$('loginPassword');x.type=x.type==='password'?'text':'password';b.textContent=x.type==='password'?'顯示':'隱藏'}
+function demoLogin(){let r=$('loginRole').value,un=$('loginUnit').value,a=$('loginAccount').value.trim(),expected=r==='nurse'?(db.units[un].account||un):r==='head'?(db.heads[0]?.id||'head01'):'admin';if(a!==expected||$('loginPassword').value!=='demo123'){$('loginError').textContent='測試帳號或密碼不正確';return}role=r;unit=r==='nurse'?un:unit;actor='';page='home';group='全單位';area='';view='area';countQuery='';countDiff=false;loggedIn=true;try{sessionStorage.setItem('si16_demo_login','yes')}catch(e){}$('loginScreen').hidden=true;document.body.classList.remove('logged-out');render();window.scrollTo(0,0)}
+function requestLogout(){closeMenu(false);modal(`<h2>確認登出</h2><p>確定登出 Smart Inventory？已暫存的點班資料將保留，下次可繼續。</p><div class="dlg-actions">${btn('取消','closeD()','ghost')}${btn('確認登出','demoLogout()','primary')}</div>`)}
+function demoLogout(){if(!save()){notify('暫存失敗，請先備份資料再登出');return}closeD();closeMenu(false);loggedIn=false;try{sessionStorage.removeItem('si16_demo_login');sessionStorage.removeItem('si16_demo_context')}catch(e){}actor='';page='home';group='全單位';area='';view='area';filter='';countQuery='';countDiff=false;moveQuery='';caseQuery='';netCat='';$('nav').innerHTML='';$('main').innerHTML='';loginPage();window.scrollTo(0,0)}
+function enhanceSearch(root=document){for(let input of root.querySelectorAll('.search-box input,input[type="search"],input[placeholder*="搜尋"],input[placeholder*="快速查詢"]')){let box=input.closest('.search-box');if(!box){box=document.createElement('div');box.className='search-box';input.before(box);box.append(input)}if(box.querySelector('.search-clear'))continue;let b=document.createElement('button');b.type='button';b.className='search-clear';b.title='清空搜尋';b.setAttribute('aria-label','清空搜尋');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>';b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>{input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));input.focus({preventScroll:true})});box.append(b)}}
+function draftDifference(s,r){let i=s.items.find(x=>x.id===r.item);if(!i||i.consume)return 0;if(i.mode==='status')return 0;let total=Object.values(s.rows).filter(x=>x.item===i.id).reduce((n,x)=>n+x.q,0);return total+external(i)-i.qty}
+function updateCountDecor(){let s=S(),grid=$('countGrid');if(page!=='count'||!s||!grid)return;let p=progress(s),pct=p[1]?Math.round(p[0]/p[1]*100):0; $('countProgress').textContent=`已確認 ${p[0]} / ${p[1]}（${pct}%）`;$('countBar').firstElementChild.style.width=pct+'%';$('saveState').textContent=storageOK?'✓ 已暫存':'暫存失敗';$('saveState').classList.toggle('failed',!storageOK);
+ let visible=0,differences=new Set(),scope=[];for(let cell of grid.querySelectorAll('[data-count-key]')){let k=cell.dataset.countKey,r=s.rows[k],i=s.items.find(x=>x.id===r.item),diff=draftDifference(s,r),d=cell.querySelector('.count-difference'),c=cell.firstElementChild;scope.push(r);if(diff)differences.add(i.id);cell.hidden=!countMatch(s,r)||(countDiff&&!diff);if(!cell.hidden)visible++;c.classList.toggle('has-diff',!!diff&&i.mode!=='status');c.classList.toggle('is-ok',r.ok&&!(i.mode==='status'&&r.status==='異常'));d.hidden=!diff||i.mode==='status';if(!d.hidden)d.textContent=(i.mode==='multi'?'全單位暫計':'暫計')+(diff<0?'少 ':'多 ')+Math.abs(diff)+' '+i.unit;let input=cell.querySelector('.qty-input');if(input&&document.activeElement!==input)input.value=r.q}
+ $('countEmpty').hidden=visible>0;$('diffCount').textContent='本清單 '+differences.size+' 項差異';let ap=$('areaProgress');if(ap)ap.textContent=`本區 ${scope.filter(r=>r.ok).length} / ${scope.length} 項已確認`;for(let b of document.querySelectorAll('[data-room]')){let a=b.dataset.room,done=s.roomsDone.includes(a);b.classList.toggle('done',done&&a!==area);b.textContent=a+(done?' ✓':'')}let b=$('main').querySelector('button[onclick="finishArea()"]');if(b){let done=s.roomsDone.includes(area);b.textContent=done?'本區已完成':'完成本區點班';b.classList.toggle('good',done)}
+ $('countIncoming').innerHTML=incomingPanel(s,['area','mixed'].includes(U().mode)&&view==='area'?area:'');}
+changeCountQuery=function(v){countQuery=v;updateCountDecor()};
+function setCountDiff(v){countDiff=v;updateCountDecor()}
+function switchCountView(v){view=v;countQuery='';countDiff=false;render()}
+function selectCountArea(a){area=a;countQuery='';countDiff=false;if(window.innerWidth<=640)roomsCollapsed=true;render()}
+const priorFinishArea16=finishArea,priorFinishAll16=finishAll,priorFinishVisible16=finishVisible;
+function clearFilterWarning(){if(countDiff){notify('請先關閉只看數量差異，再核對完整清單');return false}return true}
+finishArea=function(){if(clearFilterWarning())priorFinishArea16()};finishAll=function(){if(clearFilterWarning())priorFinishAll16()};finishVisible=function(){if(clearFilterWarning())priorFinishVisible16()};
+// Quantity changes update cards in place; avoid replacing the active input on mobile.
+setQty=function(k,v){let n=Number(v),s=S(),r=s?.rows[k];if(!r)return;if(v===''||!Number.isInteger(n)||n<0){notify('請輸入 0 或正整數');let input=[...document.querySelectorAll('[data-count-key]')].find(c=>c.dataset.countKey===k)?.querySelector('input.qty-input');if(input)input.value=r.q;return}if(r.q!==n){r.q=n;r.ok=false;s.roomsDone=s.roomsDone.filter(a=>a!==r.loc);save()}updateCountDecor()};
+adjust=function(k,n){let r=S()?.rows[k];if(r){setQty(k,Math.max(0,r.q+n));let input=[...document.querySelectorAll('[data-count-key]')].find(c=>c.dataset.countKey===k)?.querySelector('input.qty-input');if(input)input.value=r.q}};
+const render15=render;render=function(){if(!loggedIn){loginPage();return}try{sessionStorage.setItem('si16_demo_context',JSON.stringify({role,unit,shift}))}catch(e){}let y=window.scrollY,opens=[...document.querySelectorAll('[data-count-key]')].filter(c=>c.querySelector('details[open]')).map(c=>c.dataset.countKey);render15();let nav=$('nav');let ac=document.createElement('div');ac.className='nav-account';ac.innerHTML=`<b>${esc(unit)}</b><br><small>${role==='nurse'?'單位共用帳號':role==='head'?'護理長':'管理者'} · 測試模式</small>`;nav.insertBefore(ac,nav.children[1]||null);nav.insertAdjacentHTML('beforeend',`<div class="nav-logout"><button onclick="requestLogout()">${loginIcon}<span>登出系統</span></button><small>Smart Inventory V1.6.1</small></div>`);enhanceSearch($('main'));updateCountDecor();for(let c of document.querySelectorAll('[data-count-key]'))if(opens.includes(c.dataset.countKey)){let d=c.querySelector('details');if(d)d.open=true}if(!lockedBy.size)window.scrollTo(0,y)};
+const modal15=modal;modal=function(h){modal15(h);enhanceSearch($('dlg'))};
+// Future dynamically generated search fields receive the same clear button.
+new MutationObserver(records=>{for(let r of records)for(let n of r.addedNodes)if(n.nodeType===1&&(n.matches?.('input,.search-box')||n.querySelector?.('input'))){enhanceSearch(n.parentElement||document);break}}).observe(document.body,{childList:true,subtree:true});
 
 init14();init15();save();
 
