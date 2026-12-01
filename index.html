@@ -1,0 +1,1816 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Smart Inventory V1.4</title>
+<style>
+:root{
+  --primary:#1d63b8;
+  --primary-hover:#164f96;
+  --primary-soft:#eaf2fd;
+  --primary-border:#bcd5f6;
+  --bg:#f2f6fb;
+  --surface:#ffffff;
+  --surface-soft:#f7fafe;
+  --ink:#132238;
+  --ink-2:#314661;
+  --muted:#5a6f8a;
+  --line:#c6d4e4;
+  --line-strong:#9fb2c8;
+  --green:#0f766e;
+  --green-bg:#e5f6f1;
+  --green-border:#9ad7c7;
+  --red:#c22e35;
+  --red-bg:#fdeeee;
+  --red-border:#f2b6ba;
+  --amber:#b45309;
+  --amber-bg:#fef5e2;
+  --amber-border:#f0ce84;
+  --radius:14px;
+  --shadow-sm:0 1px 2px rgba(19,34,56,.05);
+  --shadow:0 4px 14px rgba(19,34,56,.06);
+  --shadow-lg:0 20px 48px rgba(19,34,56,.22);
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:17px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans TC','Microsoft JhengHei',sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+
+button,input,select,textarea{font:inherit}
+button{
+  cursor:pointer;
+  min-height:44px;
+  border:1px solid var(--line-strong);
+  border-radius:10px;
+  background:var(--surface);
+  color:var(--ink);
+  padding:8px 15px;
+  font-weight:600;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  transition:background .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease,transform .08s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+button:hover{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button.primary{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 2px 6px rgba(29,99,184,.22)}
+button.primary:hover{background:var(--primary-hover);border-color:var(--primary-hover);color:#fff}
+button.good{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
+button.good:hover{background:#d4efe8;border-color:var(--green);color:var(--green)}
+button.danger{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}
+button.danger:hover{background:#fbdcdc;border-color:var(--red);color:var(--red)}
+button.ghost{background:var(--surface-soft);color:var(--ink-2);border-color:var(--line)}
+button.ghost:hover{background:#e9eff7;border-color:var(--line-strong);color:var(--ink)}
+button.sm{min-height:38px;padding:6px 12px;font-size:15px}
+
+input,select,textarea{
+  width:100%;
+  min-height:44px;
+  padding:9px 12px;
+  border:1px solid var(--line-strong);
+  border-radius:10px;
+  background:var(--surface);
+  color:var(--ink);
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px rgba(29,99,184,.16);
+}
+textarea{min-height:84px;resize:vertical}
+input[type=checkbox]{
+  width:20px;
+  height:20px;
+  min-height:20px;
+  margin:0;
+  accent-color:var(--primary);
+  vertical-align:middle;
+  flex-shrink:0;
+}
+
+label{display:block;font-weight:700;font-size:15px;color:var(--ink-2);margin:12px 0 5px}
+small,.muted{color:var(--muted);font-size:14.5px}
+h1,h2,h3,p{margin:0 0 8px}
+h1{font-size:25px;font-weight:800;letter-spacing:-.01em;color:var(--ink);line-height:1.3}
+h2{font-size:20px;font-weight:800;color:var(--ink);margin:20px 0 10px;display:flex;align-items:center;gap:8px}
+h2.section::before{content:'';width:4px;height:18px;border-radius:4px;background:var(--primary);display:inline-block;flex-shrink:0}
+h3{font-size:18px;font-weight:700;color:var(--ink);margin:0}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+
+.top{
+  position:sticky;
+  top:0;
+  z-index:20;
+  background:rgba(255,255,255,.96);
+  backdrop-filter:blur(10px);
+  border-top:3px solid var(--primary);
+  border-bottom:1px solid var(--line);
+  padding:10px 20px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  box-shadow:var(--shadow-sm);
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-right:auto;
+}
+.brand-mark{
+  width:38px;
+  height:38px;
+  border-radius:11px;
+  background:var(--primary);
+  color:#fff;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-size:20px;
+  font-weight:900;
+  box-shadow:0 3px 8px rgba(29,99,184,.28);
+  flex-shrink:0;
+}
+.brand-text{font-size:19px;font-weight:800;color:var(--ink);line-height:1.2}
+.brand-text small{display:block;font-size:12.5px;font-weight:600;color:var(--muted)}
+.top-controls{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.top select{
+  width:auto;
+  min-width:118px;
+  min-height:40px;
+  padding:6px 12px;
+  font-size:15px;
+  font-weight:700;
+  background:var(--surface-soft);
+  border-color:var(--line-strong);
+  color:var(--ink);
+  border-radius:10px;
+}
+
+.shell{
+  display:grid;
+  grid-template-columns:224px minmax(0,1fr);
+  max-width:1520px;
+  margin:0 auto;
+  min-height:calc(100vh - 64px);
+}
+nav{
+  padding:16px 12px;
+  border-right:1px solid var(--line);
+  background:var(--surface);
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+nav button{
+  width:100%;
+  justify-content:flex-start;
+  text-align:left;
+  border:1px solid transparent;
+  background:transparent;
+  color:var(--ink-2);
+  font-size:16px;
+  font-weight:700;
+  padding:10px 14px;
+  border-radius:11px;
+  min-height:46px;
+}
+nav button:hover{background:var(--surface-soft);color:var(--primary);border-color:transparent}
+nav button.active{
+  background:var(--primary-soft);
+  color:var(--primary);
+  border-color:var(--primary-border);
+  box-shadow:inset 3px 0 0 var(--primary);
+}
+main{padding:22px 26px 36px;min-width:0}
+
+.page-head{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.page-head p{margin:2px 0 0}
+.toolbar{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:14px;
+}
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:16px 18px;
+  margin-bottom:12px;
+  box-shadow:var(--shadow-sm);
+}
+.card.is-ok{border-color:var(--green-border);box-shadow:inset 4px 0 0 var(--green),var(--shadow-sm)}
+.card.is-bad{border-color:var(--red-border);box-shadow:inset 4px 0 0 var(--red),var(--shadow-sm)}
+.card.is-warn{border-color:var(--amber-border);box-shadow:inset 4px 0 0 var(--amber),var(--shadow-sm)}
+
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:80px}
+.btn-group{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+  margin-bottom:16px;
+}
+.grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid .card{margin-bottom:0}
+
+.kpi{
+  position:relative;
+  overflow:hidden;
+  padding:14px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.kpi::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;
+  height:4px;
+  background:var(--primary);
+}
+.kpi.kpi-ok::before{background:var(--green)}
+.kpi.kpi-bad::before{background:var(--red)}
+.kpi.kpi-warn::before{background:var(--amber)}
+.kpi small{font-weight:700;font-size:14.5px;color:var(--muted)}
+.metric{
+  font-size:32px;
+  font-weight:800;
+  color:var(--primary);
+  line-height:1.15;
+  font-variant-numeric:tabular-nums;
+  margin-top:2px;
+}
+.kpi-ok .metric{color:var(--green)}
+.kpi-bad .metric{color:var(--red)}
+.kpi-warn .metric{color:var(--amber)}
+
+.card-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-bottom:12px;
+}
+.card-grid .card{margin-bottom:0;display:flex;flex-direction:column;justify-content:space-between}
+
+.pill{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  font-size:13.5px;
+  font-weight:700;
+  padding:4px 10px;
+  border-radius:999px;
+  background:#edf2f8;
+  color:var(--ink-2);
+  border:1px solid transparent;
+  white-space:nowrap;
+}
+.pill-ok,.pill.ok{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
+.pill-bad,.pill.bad{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}
+.pill-warn,.pill.warn{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-border)}
+.pill-info{background:var(--primary-soft);color:var(--primary);border-color:var(--primary-border)}
+.ok{color:var(--green);font-weight:700}
+.bad{color:var(--red);font-weight:700}
+.warn{color:var(--amber);font-weight:700}
+.pills-wrap{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+
+.bar{height:9px;background:#e1eaf4;border-radius:999px;overflow:hidden;margin:10px 0 4px}
+.bar span{
+  display:block;
+  height:100%;
+  background:var(--primary);
+  border-radius:999px;
+  transition:width .25s ease;
+}
+.bar.bar-done span{background:var(--green)}
+
+.split{
+  display:grid;
+  grid-template-columns:230px minmax(0,1fr);
+  gap:16px;
+  align-items:start;
+}
+.side{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:10px;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px;
+  position:sticky;
+  top:76px;
+  box-shadow:var(--shadow-sm);
+}
+.side button{
+  width:100%;
+  min-height:44px;
+  padding:7px 8px;
+  font-size:15px;
+  justify-content:center;
+  border-color:var(--line);
+  background:var(--surface-soft);
+}
+.side button.done{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
+.side button.active{
+  background:var(--primary);
+  color:#fff;
+  border-color:var(--primary);
+  box-shadow:0 2px 6px rgba(29,99,184,.25);
+}
+
+.stepper{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:var(--surface-soft);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:4px;
+}
+.stepper button{
+  width:42px;
+  min-width:42px;
+  min-height:42px;
+  padding:0;
+  font-size:22px;
+  border-radius:9px;
+  border-color:var(--line-strong);
+  background:var(--surface);
+}
+.qty{
+  font-size:26px;
+  font-weight:800;
+  min-width:44px;
+  text-align:center;
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+.unit-txt{font-size:15px;font-weight:600;color:var(--muted);padding-right:6px}
+
+details{
+  margin-top:10px;
+  background:var(--surface-soft);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:8px 12px;
+}
+details summary{
+  cursor:pointer;
+  font-weight:700;
+  font-size:15px;
+  color:var(--primary);
+  list-style:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:'▾';font-size:14px;color:var(--muted);transition:transform .15s}
+details[open] summary::after{transform:rotate(180deg)}
+details[open] summary{margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+
+.table-card{padding:0;overflow:hidden}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid #e4ecf5;vertical-align:middle}
+th{
+  background:#edf4fc;
+  color:var(--ink-2);
+  font-size:14.5px;
+  font-weight:800;
+  white-space:nowrap;
+}
+tbody tr:hover{background:#f7fafe}
+tbody tr:last-child td{border-bottom:0}
+.empty-state{padding:22px;text-align:center;color:var(--muted);font-weight:600}
+
+.search-box{
+  position:relative;
+  margin-bottom:14px;
+}
+.search-box input{
+  padding-left:40px;
+  min-height:48px;
+  font-size:17px;
+  background:var(--surface);
+  box-shadow:var(--shadow-sm);
+}
+.search-box::before{
+  content:'⌕';
+  position:absolute;
+  left:14px;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:20px;
+  color:var(--muted);
+  pointer-events:none;
+}
+
+.sticky{
+  position:sticky;
+  bottom:0;
+  background:rgba(242,246,251,.94);
+  backdrop-filter:blur(8px);
+  border-top:1px solid var(--line);
+  padding:10px 0;
+  margin-top:14px;
+  z-index:8;
+  display:flex;
+  gap:10px;
+}
+.sticky button{flex:1;min-height:48px;font-size:17px}
+
+dialog{
+  border:1px solid var(--line);
+  border-radius:18px;
+  width:min(620px,95vw);
+  max-height:90vh;
+  overflow:auto;
+  padding:22px 24px 20px;
+  color:var(--ink);
+  background:var(--surface);
+  box-shadow:var(--shadow-lg);
+  position:relative;
+}
+dialog::backdrop{background:rgba(15,28,46,.52);backdrop-filter:blur(3px)}
+dialog h2{margin:0 36px 8px 0;font-size:21px}
+.dlg-x{
+  position:absolute;
+  top:14px;
+  right:14px;
+  width:38px;
+  min-width:38px;
+  min-height:38px;
+  padding:0;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--surface-soft);
+  color:var(--muted);
+  font-size:17px;
+  line-height:1;
+}
+.dlg-x:hover{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
+.dlg-actions{
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:18px;
+  padding-top:14px;
+  border-top:1px solid var(--line);
+}
+.dlg-actions button{min-width:96px}
+
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.chk-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(145px,1fr));
+  gap:8px;
+  margin:6px 0 4px;
+}
+.chk-grid.compact{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}
+.chk-chip{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:0;
+  padding:8px 10px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--surface-soft);
+  font-weight:600;
+  font-size:15px;
+  cursor:pointer;
+  transition:border-color .15s,background .15s;
+}
+.chk-chip:hover{border-color:var(--primary-border);background:var(--primary-soft)}
+.chk-chip:has(input:checked){border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+
+.notice{
+  background:var(--amber-bg);
+  border:1px solid var(--amber-border);
+  padding:12px 14px;
+  border-radius:12px;
+  margin-top:12px;
+}
+.foot{font-size:13px;color:var(--muted);margin-top:22px;text-align:center}
+video{width:100%;max-height:240px;background:#132238;border-radius:12px;margin-top:10px}
+
+.toast{
+  position:fixed;
+  bottom:24px;
+  right:24px;
+  background:#132238;
+  color:#fff;
+  padding:13px 20px;
+  border-radius:12px;
+  font-weight:600;
+  font-size:15.5px;
+  box-shadow:0 10px 28px rgba(19,34,56,.28);
+  z-index:40;
+  max-width:92vw;
+}
+
+@media(max-width:1180px){
+  .split .card-grid{grid-template-columns:1fr}
+}
+@media(max-width:960px){
+  .shell{grid-template-columns:1fr;min-height:auto}
+  nav{
+    flex-direction:row;
+    flex-wrap:wrap;
+    gap:6px;
+    padding:10px 16px;
+    border-right:0;
+    border-bottom:1px solid var(--line);
+    background:var(--surface);
+  }
+  nav button{
+    width:auto;
+    flex:1 1 auto;
+    justify-content:center;
+    min-height:42px;
+    padding:8px 12px;
+    font-size:15.5px;
+  }
+  nav button.active{box-shadow:none}
+  main{padding:16px 18px 30px}
+  .split{grid-template-columns:1fr;gap:12px}
+  .side{
+    position:static;
+    grid-template-columns:repeat(auto-fill,minmax(92px,1fr));
+    padding:8px;
+  }
+  .card-grid{grid-template-columns:1fr}
+}
+
+@media(max-width:640px){
+  body{font-size:16.5px}
+  h1{font-size:22px}
+  h2{font-size:18.5px;margin:16px 0 8px}
+  .top{padding:8px 12px;gap:8px}
+  .brand{width:100%}
+  .brand-mark{width:34px;height:34px;font-size:18px}
+  .brand-text{font-size:17.5px}
+  .top-controls{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .top select{min-width:0;width:100%;padding:6px 8px;font-size:14.5px;min-height:38px}
+
+  nav{
+    position:fixed;
+    bottom:0;left:0;right:0;
+    z-index:25;
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:4px;
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line);
+    border-bottom:0;
+    background:rgba(255,255,255,.97);
+    backdrop-filter:blur(10px);
+    box-shadow:0 -4px 16px rgba(19,34,56,.08);
+  }
+  nav.nav-multi{grid-template-columns:repeat(4,minmax(0,1fr))}
+  nav button{
+    flex-direction:column;
+    min-height:44px;
+    padding:6px 4px;
+    font-size:13.5px;
+    border-radius:9px;
+    text-align:center;
+    line-height:1.2;
+  }
+  nav.nav-multi button{min-height:38px;font-size:13px;padding:5px 3px}
+
+  main{padding:12px 12px 92px}
+  body.has-multi-nav main{padding-bottom:124px}
+
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kpi{padding:11px 12px}
+  .metric{font-size:27px}
+  .card{padding:14px}
+
+  .side{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
+  .side button{min-height:40px;font-size:14.5px;padding:6px 4px}
+
+  .sticky{bottom:58px;padding:8px 0}
+  body.has-multi-nav .sticky{bottom:96px}
+  .sticky button{min-height:46px;font-size:16px}
+
+  .toast{
+    left:12px;
+    right:12px;
+    bottom:70px;
+    text-align:center;
+    max-width:none;
+  }
+  body.has-multi-nav .toast{bottom:108px}
+
+  .formgrid{grid-template-columns:1fr}
+  dialog{padding:18px 16px 16px;width:96vw}
+  .dlg-actions{justify-content:stretch}
+  .dlg-actions button{flex:1}
+
+  .table-card{background:transparent;border:0;box-shadow:none}
+  .table-wrap{overflow:visible}
+  table,thead,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tbody tr{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:10px 14px;
+    margin-bottom:10px;
+    box-shadow:var(--shadow-sm);
+  }
+  tbody tr:hover{background:var(--surface)}
+  td{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    padding:7px 0;
+    border-bottom:1px dashed #e3ecf5;
+    text-align:right;
+    font-size:15.5px;
+  }
+  td:last-child{border-bottom:0;padding-bottom:2px}
+  td::before{
+    content:attr(data-label);
+    font-weight:700;
+    color:var(--muted);
+    font-size:14px;
+    text-align:left;
+    flex-shrink:0;
+  }
+  dialog .table-card tbody tr{box-shadow:none;background:var(--surface-soft)}
+}
+
+.count-control{display:flex;flex-direction:column;gap:3px}.count-control small{font-size:13px;font-weight:700}.qty-input{width:72px;min-width:60px;max-width:90px;text-align:center;font-size:24px;font-weight:800;border:0;background:transparent;padding:4px;min-height:44px;appearance:textfield;-moz-appearance:textfield;}
+.qty-input::-webkit-inner-spin-button,.qty-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+@media(max-width:640px){.stepper{gap:3px}.qty-input{width:64px}.stepper button{min-height:44px;width:44px}.card.is-ok{box-shadow:none;background:#f4fbf8}.card.is-bad{box-shadow:none}.toolbar button{flex:1 1 auto}.card-grid{gap:10px}}
+[hidden]{display:none!important}.nav-icon{width:21px;height:21px;flex-shrink:0}.dialog-toast{position:sticky;top:0;z-index:50;margin:0 40px 12px 0;padding:12px 14px;background:#fff5e1;color:#874600;border:1px solid #e0b86a;border-radius:10px;font-weight:700;box-shadow:0 2px 8px #13223818}.mode-help{background:var(--primary-soft);border:1px solid var(--primary-border);color:var(--ink-2);padding:10px 12px;border-radius:10px;margin:8px 0;font-size:15px}.case-actions{margin-top:10px}.case-actions button{flex:1}.card .stepper{background:#f6f9fd}.card h3{overflow-wrap:anywhere}.nav-icon+span{white-space:nowrap}@media(max-width:640px){nav.nav-multi{grid-template-columns:repeat(3,minmax(0,1fr))}nav.nav-multi button{min-height:48px}.nav-icon{width:19px;height:19px}body.has-multi-nav main{padding-bottom:170px}body.has-multi-nav .sticky{bottom:110px}body.has-multi-nav .toast{bottom:120px}body.has-multi-nav:has(#role option[value=head]:checked) main,body.has-multi-nav:has(#role option[value=admin]:checked) main{padding-bottom:185px}.dialog-toast{margin-right:32px}}
+
+
+.count-loan{border-color:#bcd5f6;background:#f7fafe}.nav-icon{flex-shrink:0} .review-normal{margin-top:16px}.review-normal>summary{min-height:36px}.reason-select{margin-top:6px}.equip-card{width:100%;min-height:125px;flex-direction:column;gap:8px;background:#fff;white-space:normal}.equip-card svg{width:52px;height:52px;stroke:var(--primary);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.count-control{width:100%}.case-actions button{background:white;color:var(--primary)}@media(max-width:640px){body.has-multi-nav nav{max-height:138px;overflow-y:auto;grid-template-columns:repeat(4,minmax(0,1fr))}body.has-multi-nav main{padding-bottom:156px}body.has-multi-nav .sticky{bottom:138px}body.has-multi-nav .toast{bottom:146px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="brand-mark">✚</span>
+    <div class="brand-text">Smart Inventory <small>智慧護理點班管理系統 · V1.4 原型</small></div>
+  </div>
+  <div class="top-controls">
+    <select id="role" aria-label="角色" onchange="switchRole(this.value)">
+      <option value="nurse">護理師前台</option>
+      <option value="head">護理長後台</option>
+      <option value="admin">系統管理者</option>
+    </select>
+    <select id="unit" aria-label="單位" onchange="switchUnit(this.value)"></select>
+    <select id="shift" aria-label="班別" onchange="shift=this.value;actor='';page='home';render()">
+      <option>白班</option>
+      <option>小夜班</option>
+      <option>大夜班</option>
+    </select>
+  </div>
+</header>
+<div class="shell">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+const $=id=>document.getElementById(id),
+  esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+  uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+  now=()=>new Date().toLocaleString('sv-SE'),
+  day=()=>new Date().toLocaleDateString('sv-SE'),
+  clone=x=>JSON.parse(JSON.stringify(x));
+
+function seed(){
+  let units={};
+  for(let [id,mode] of [['急診室','group'],['12B','area'],['9A','all']]){
+    let areas=mode==='area'?['準備室','01房','02房','03房','04房','05房','06房','07房','08房','09房']:['護理站','準備室'];
+    let items=[
+      {id:'pump',name:'智慧輸液幫浦',qty:6,unit:'台',mode:'multi',area:areas[0],group:'A組',serial:true,strict:false,bed:false,consume:false},
+      {id:'thermo',name:'耳溫槍',qty:4,unit:'支',mode:'multi',area:areas[0],group:'B組',serial:false},
+      {id:'tray',name:'治療盤',qty:10,unit:'個',mode:'fixed',area:areas[0],group:'C組',serial:false},
+      {id:'gauze',name:'無菌紗布',qty:50,unit:'包',mode:'fixed',area:areas[0],group:'D組',consume:true},
+      {id:'cart',name:'急救車封條',qty:1,unit:'組',mode:'status',area:areas[0],group:'A組'}
+    ];
+    items.forEach(i=>{i.active=true;i.freq='shift';i.shifts=['白班','小夜班','大夜班'];i.days=['1'];i.date='1';i.specific=day()});
+    let devices=Array.from({length:6},(_,n)=>({id:'IP-'+id+'-'+String(n+1).padStart(3,'0'),qr:'IP-'+id+'-'+String(n+1).padStart(3,'0'),item:'pump',loc:mode==='area'&&n<2?'01房':areas[0],bed:'',state:'in'}));
+    let dist={};
+    items.forEach(i=>dist[i.id]={[i.area]:i.qty});
+    if(mode==='area'){dist.pump={'準備室':4,'01房':2};dist.thermo={'準備室':2,'01房':1,'02房':1}}
+    units[id]={
+      mode,
+      groups:['A組','B組','C組','D組'],
+      areas,
+      beds:Object.fromEntries(areas.filter(a=>a.endsWith('房')).map(a=>[a,[a.slice(0,2)+'1',a.slice(0,2)+'2']])),
+      staff:[{id:'N1001',name:'王小美',active:true},{id:'N1002',name:'李曉雯',active:true},{id:'N1003',name:'陳怡君',active:true}],
+      items,devices,dist,account:id,heads:['head01']
+    };
+  }
+  // 12B: current visible nurse shift list; locations are initial defaults, not verified observations.
+  const sourceItems=[{"id":"12b_3_1","name":"換藥包","qty":6,"unit":"包","mode":"fixed","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第3列","sourceNote":"原表：換藥包｜6"},{"id":"12b_4_2","name":"繃帶剪","qty":2,"unit":"支","mode":"fixed","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第4列","sourceNote":"原表：繃帶剪｜2"},{"id":"12b_5_3","name":"潤濕罐","qty":4,"unit":"個","mode":"fixed","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第5列","sourceNote":"原表：潤濕罐｜4"},{"id":"12b_6_4","name":"外科剪刀","qty":2,"unit":"支","mode":"fixed","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第6列","sourceNote":"原表：外科剪刀｜2"},{"id":"12b_7_5","name":"小剪刀包","qty":4,"unit":"包","mode":"fixed","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第7列","sourceNote":"原表：小剪刀包｜4"},{"id":"12b_8_6","name":"Kelly","qty":4,"unit":"支","mode":"fixed","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第8列","sourceNote":"原表：Kelly｜4"},{"id":"12b_9_7","name":"持針器","qty":2,"unit":"支","mode":"fixed","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第9列","sourceNote":"原表：持針器｜2"},{"id":"12b_10_8","name":"SM pump","qty":6,"unit":"台","mode":"multi","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第10列","sourceNote":"原表：SM pump (在的打V，不在的紅筆寫0)｜1；原表列 1～6 號（非財產編號）；在的打V，不在的紅筆寫0"},{"id":"12b_16_9","name":"CVC包","qty":1,"unit":"包","mode":"fixed","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第16列","sourceNote":"原表：CVC包｜1"},{"id":"12b_17_10","name":"2公斤沙袋","qty":2,"unit":"個","mode":"fixed","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第17列","sourceNote":"原表：2公斤沙袋｜2"},{"id":"12b_18_11","name":"抽吸流量表","qty":6,"unit":"組","mode":"multi","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第18列","sourceNote":"原表：抽吸流量表｜6"},{"id":"12b_19_12","name":"O2流量錶(鋼瓶)","qty":5,"unit":"組","mode":"multi","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第19列","sourceNote":"原表：O2流量錶(鋼瓶)｜5"},{"id":"12b_20_13","name":"呼吸器O2流量錶","qty":2,"unit":"組","mode":"multi","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第20列","sourceNote":"原表：呼吸器O2流量錶｜2"},{"id":"12b_21_14","name":"雙頭流量表 (非急救車)","qty":2,"unit":"組","mode":"multi","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第21列","sourceNote":"原表：雙頭流量表 (非急救車)｜2"},{"id":"12b_22_15","name":"烤燈","qty":1,"unit":"台","mode":"multi","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第22列","sourceNote":"原表：烤燈｜1"},{"id":"12b_23_16","name":"EKG monitor (2大2小)","qty":4,"unit":"台","mode":"multi","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第23列","sourceNote":"原表：EKG monitor (2大2小)｜4"},{"id":"12b_24_17","name":"血壓計(OSTAR)","qty":4,"unit":"台","mode":"multi","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第24列","sourceNote":"原表：血壓計(OSTAR)｜4"},{"id":"12b_25_18","name":"隔離用血壓計 (5號OSTAR + mindray)","qty":2,"unit":"台","mode":"multi","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第25列","sourceNote":"原表：隔離用血壓計 (5號OSTAR + mindray)｜2"},{"id":"12b_26_19","name":"耳溫槍(1-4號)","qty":4,"unit":"支","mode":"multi","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第26列","sourceNote":"原表：耳溫槍(1-4號)｜4"},{"id":"12b_27_20","name":"隔離用耳溫槍(5、6、7號)","qty":3,"unit":"支","mode":"multi","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第27列","sourceNote":"原表：隔離用耳溫槍(5、6、7號)｜3"},{"id":"12b_28_21","name":"血氧機","qty":2,"unit":"台","mode":"multi","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第28列","sourceNote":"原表：血氧機/充電線｜2*1；按 2*1 對應兩項，待單位核對"},{"id":"12b_28_22","name":"血氧機充電線","qty":1,"unit":"條","mode":"multi","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第28列","sourceNote":"原表：血氧機/充電線｜2*1；按 2*1 對應兩項，待單位核對"},{"id":"12b_29_23","name":"溫血器","qty":1,"unit":"台","mode":"multi","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第29列","sourceNote":"原表：溫血器｜1"},{"id":"12b_30_24","name":"輸血加壓器","qty":1,"unit":"個","mode":"multi","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第30列","sourceNote":"原表：輸血加壓器｜1"},{"id":"12b_31_25","name":"聽診器","qty":4,"unit":"支","mode":"multi","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第31列","sourceNote":"原表：聽診器｜4"},{"id":"12b_32_26","name":"血糖機","qty":2,"unit":"台","mode":"multi","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第32列","sourceNote":"原表：血糖機｜2"},{"id":"12b_33_27","name":"I PAD mini","qty":2,"unit":"台","mode":"multi","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第33列","sourceNote":"原表：I PAD mini｜2"},{"id":"12b_34_28","name":"氣墊床(12B)","qty":1,"unit":"組","mode":"multi","area":"治療室","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第34列","sourceNote":"原表：氣墊床(12B)｜1"},{"id":"12b_35_29","name":"轉移床","qty":1,"unit":"台","mode":"multi","area":"其他","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第35列","sourceNote":"原表：轉移床/轉移板｜1*1；按 1*1 拆為兩項"},{"id":"12b_35_30","name":"轉移板","qty":1,"unit":"個","mode":"multi","area":"其他","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第35列","sourceNote":"原表：轉移床/轉移板｜1*1；按 1*1 拆為兩項"},{"id":"12b_36_31","name":"輪椅（含點滴架）","qty":3,"unit":"台","mode":"multi","area":"其他","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第36列","sourceNote":"原表：輪椅 含點滴架*3 不含點滴架*3｜6"},{"id":"12b_36_32","name":"輪椅（不含點滴架）","qty":3,"unit":"台","mode":"multi","area":"其他","group":"A組","serial":false,"strict":false,"bed":false,"consume":false,"active":true,"freq":"shift","shifts":["白班","小夜班","大夜班"],"days":["1"],"date":"1","specific":"","source":"1130910(12B) 第36列","sourceNote":"原表：輪椅 含點滴架*3 不含點滴架*3｜6"}];
+  const u12=units['12B'];
+  u12.items=clone(sourceItems);u12.devices=[];
+  u12.areas=['治療室','準備室','其他',...u12.areas.filter(a=>a.endsWith('房'))];
+  u12.dist=Object.fromEntries(u12.items.map(i=>[i.id,{[i.area]:i.qty}]));
+  u12.roomTypes=Object.fromEntries(u12.areas.map(a=>[a,a.endsWith('房')?'multi':'area']));
+  return {units,sessions:{},moves:[],cases:[],logs:[],heads:[{id:'head01',name:'測試護理長',units:Object.keys(units)}],dictionary:[]};
+}
+
+let db;
+try{db=JSON.parse(localStorage.getItem('smart_inventory_v14'))||JSON.parse(localStorage.getItem('smart_inventory_v13'))||JSON.parse(localStorage.getItem('smart_inventory_v12'))||seed()}catch(e){db=seed()}
+if(!db||!db.units||!Object.keys(db.units).length)db=seed();
+const defaultCatalog=()=>[{id:'cat_pump',name:'智慧輸液幫浦',aliases:['Smart Pump','SM pump']},{id:'cat_bp',name:'血壓計',aliases:['BP monitor','血壓機']},{id:'cat_thermo',name:'耳溫槍',aliases:['耳溫計']}];db.catalog??=defaultCatalog();
+let role='nurse' ,unit='12B',shift=['大夜班','白班','小夜班'][new Date().getHours()<8?0:new Date().getHours()<16?1:2],page='home',group='全單位',area='',view='area',filter='',actor='',stream=null;
+
+const U=()=>db.units[unit],
+  I=id=>U().items.find(i=>i.id===id),
+  key=(g=group)=>[unit,day(),shift,g].join('|'),
+  S=()=>db.sessions[key()];
+
+function save(){try{localStorage.setItem('smart_inventory_v14',JSON.stringify(db))}catch(e){notify('本機儲存失敗，請匯出備份')}}
+function log(action,detail,person=actor){db.logs.unshift({time:now(),unit,action,detail,person});save()}
+function notify(t){let el=$('dlg').open?$('dialogToast'):$('toast');if(!el)el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(window.tt);window.tt=setTimeout(()=>el.hidden=true,4000)}
+
+function switchRole(v){role=v;page='home';filter='';render()}
+function switchUnit(v){unit=v;page='home';group='全單位';area='';actor='';filter='';render()}
+function go(p){page=p;filter='';render();window.scrollTo(0,0)}
+function modal(html){$('dlg').innerHTML=`<button type="button" class="dlg-x" aria-label="關閉視窗" onclick="closeD()">✕</button>`+`<div id="dialogToast" class="dialog-toast" role="alert" hidden></div>`+html;if(!$('dlg').open)$('dlg').showModal()}
+function closeD(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if($('dlg').open)$('dlg').close()}
+$('dlg').addEventListener('close',()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}});
+
+const btn=(t,a,c='')=>`<button type="button" class="${c}" onclick="${a}">${t}</button>`,
+  js=x=>esc(JSON.stringify(x)),
+  field=(l,h)=>`<label>${l}</label>${h}`,
+  inp=(id,v='',type='text')=>`<input id="${id}" type="${type}" value="${esc(v)}">`,
+  sel=(id,opts,v)=>`<select id="${id}">${opts.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}</select>`,
+  title=(t,d='')=>`<div class="page-head"><div><h1>${t}</h1>${d?`<p class="muted">${d}</p>`:''}</div></div>`,
+  card=(h,c='')=>`<div class="card ${c}">${h}</div>`,
+  pill=(t,c='')=>`<span class="pill ${c}">${t}</span>`,
+  modeLabel=m=>({group:'分組點班',area:'區域／病室',all:'全單位清單',mixed:'組別＋區域'}[m]||m),
+  statusPill=s=>{
+    if(['已完成','已確認','已結案','啟用','正常','完成','相符／已記錄'].includes(s))return pill(esc(s),'pill-ok');
+    if(['異常','功能異常','停用'].includes(s))return pill(esc(s),'pill-bad');
+    if(['進行中','追蹤中','已找到待結案','待確認'].includes(s))return pill(esc(s),'pill-warn');
+    return pill(esc(s));
+  },
+  table=(heads,rows)=>`<div class="card table-card"><div class="table-wrap"><table><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,idx)=>`<td data-label="${esc(heads[idx]||'')}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${!rows.length?'<div class="empty-state">尚無紀錄</div>':''}</div>`;
+
+function groups(){return ['group','mixed'].includes(U().mode)?U().groups:['全單位']}
+function due(i){if(!i.active||!i.shifts.includes(shift))return false;let d=new Date();return i.freq==='shift'||i.freq==='weekly'&&i.days.includes(String(d.getDay()))||i.freq==='monthly'&&Number(i.date)===Math.min(Number(i.date),new Date(d.getFullYear(),d.getMonth()+1,0).getDate())&&d.getDate()===Number(i.date)||i.freq==='specific'&&i.specific===day()}
+function taskItems(g){return U().items.filter(i=>due(i)&&(!['group','mixed'].includes(U().mode)||i.group===g))}
+function external(i){return U().devices.filter(d=>d.item===i.id&&d.state!=='in').length+db.moves.filter(m=>m.unit===unit&&m.item===i.id&&!m.device&&!m.closed&&['借出','送修'].includes(m.type)).reduce((a,m)=>a+m.qty,0)}
+function progress(s){if(!s)return [0,0];return [Object.values(s.rows).filter(r=>r.ok).length,Object.keys(s.rows).length]}
+function personName(id){return U().staff.find(s=>s.id===id)?.name||id||'—'}
+
+function verify(cb){
+  modal(`<h2>辨識操作人員</h2>
+    <p class="muted">請輸入員工編號（測試員編：N1001／N1002／N1003）</p>
+    ${field('員工編號',inp('emp'))}
+    <p id="err" class="bad" style="margin-top:6px"></p>
+    <div class="dlg-actions">
+      ${btn('取消','closeD()','ghost')}
+      ${btn('確認','confirmEmp()','primary')}
+    </div>`);
+  window.empCallback=cb;
+  $('emp').focus();
+  $('emp').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();confirmEmp()}};
+}
+
+function confirmEmp(){
+  let id=$('emp').value.trim().toUpperCase();
+  if(!U().staff.some(s=>s.id===id&&s.active)){$('err').textContent='查無本單位啟用員編';return}
+  actor=id;
+  const original=$('emp');
+  window.empCallback(id);
+  if($('emp')===original)closeD();
+}
+
+async function scanInto(id){
+  if(!navigator.mediaDevices?.getUserMedia||!window.BarcodeDetector){notify('此瀏覽器不支援原生相機辨識，請手動輸入或使用外接掃描器');return}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    let v=document.createElement('video');
+    v.autoplay=true;v.playsInline=true;v.srcObject=stream;
+    $('dlg').appendChild(v);
+    let detector=new BarcodeDetector({formats:['qr_code','code_128','code_39','ean_13']});
+    let tick=async()=>{
+      if(!stream)return;
+      try{
+        let a=await detector.detect(v);
+        if(a.length){
+          $(id).value=a[0].rawValue;
+          stream.getTracks().forEach(t=>t.stop());stream=null;v.remove();
+          notify('掃描成功');return;
+        }
+      }catch(e){}
+      requestAnimationFrame(tick);
+    };
+    tick();
+  }catch(e){notify('無法開啟相機，請確認權限或使用手動輸入')}
+}
+
+function start(g){
+  verify(id=>{
+    group=g;
+    let s=S();
+    if(s?.status==='已完成'){go('history');return}
+    if(s&&s.owner!==id){notify('此組由 '+personName(s.owner)+' 負責');return}
+    if(!s){
+      let rows={},items=clone(taskItems(g));
+      for(let i of items){
+        let locations=i.mode==='multi'?Object.keys(U().dist[i.id]||{[i.area]:i.qty}):[i.area];
+        for(let l of locations){
+          let q=i.mode==='fixed'?Math.max(0,i.qty-external(i)):(U().dist[i.id]?.[l]??(i.mode==='multi'?0:i.qty));
+          let ids=U().devices.filter(d=>d.item===i.id&&d.loc===l&&d.state==='in').map(d=>d.id);
+          rows[i.id+'|'+l]={item:i.id,loc:l,q,old:q,ok:false,ids,bed:'',status:'正常'};
+        }
+      }
+      db.sessions[key()]={unit,day:day(),shift,group:g,owner:id,name:personName(id),start:now(),status:'進行中',items,rows,roomsDone:[]};
+    }
+    area=U().areas[0]||'';view='area';countQuery='';
+    page='count';
+    save();
+    render();
+  });
+}
+
+function render(){
+  if(!db.units[unit])unit=Object.keys(db.units)[0];
+  $('role').value=role;
+  $('unit').innerHTML=Object.keys(db.units).map(x=>`<option ${x===unit?'selected':''}>${esc(x)}</option>`).join('');
+  $('shift').value=shift;
+  let common=[['search','單位查詢'],['network','全院查詢'],['move','借還／維修'],['history','追蹤歷程'],['cases','異常追蹤']];
+  let menus=[['home','首頁'],...(role==='nurse'?[['count','點班']]:[]),...common,...(role==='head'?[['items','物品管理'],['settings','點班設定'],['staff','人員管理'],['logs','操作歷程']]:role==='admin'?[['items','物品管理'],['units','單位管理'],['heads','護理長管理'],['dictionary','全院物品字典'],['reasons','異常原因設定'],['logs','操作歷程']]:[])];
+  let isMulti=menus.length>5;
+  $('nav').className=isMulti?'nav-multi':'';
+  document.body.classList.toggle('has-multi-nav',isMulti);
+  $('nav').innerHTML=menus.map(([p,t])=>`<button type="button" class="${page===p?'active':''}" onclick="go('${p}')">${navIcon(p)}<span>${t.replace(/^[⌂☑⌕⇄◷] /,'')}</span></button>`).join('');
+  let f={home:home,count:countPage,search:searchPage,network:networkPage,move:movePage,history:historyPage,cases:casesPage,items:itemsPage,settings:settingsPage,staff:staffPage,logs:logsPage,units:unitsPage,heads:headsPage,dictionary:dictionaryPage,reasons:reasonPage}[page]||home;
+  $('main').innerHTML=f()+`<p class="foot">V1.4 互動原型 · 12B 匯入清單／其餘示範資料 · 本機儲存 · 非正式醫院系統</p>`;
+}
+
+function home(){
+  let ss=groups().map(g=>db.sessions[key(g)]),
+    done=ss.filter(s=>s?.status==='已完成').length,
+    cs=db.cases.filter(c=>c.unit===unit&&c.status!=='已結案'),
+    ms=db.moves.filter(m=>m.unit===unit&&!m.closed);
+  let html=title(esc(unit)+'｜'+(role==='nurse'?'本班點班':'管理總覽'),day()+' · '+shift+' · '+modeLabel(U().mode));
+
+  if(role==='admin'){
+    return html+`<div class="grid cols-2">${card(`<small>管理單位</small><div class="metric">${Object.keys(db.units).length}</div>`,'kpi')}${card(`<small>護理長帳號</small><div class="metric">${db.heads.length}</div>`,'kpi')}</div>`
+      +`<h2 class="section">院內單位總覽</h2>`
+      +table(['單位','點班架構','點班項目數'],Object.entries(db.units).map(([n,u])=>[`<b>${esc(n)}</b>`,pill(modeLabel(u.mode),'pill-info'),u.items.length+' 項']));
+  }
+
+  let borrowCnt=ms.filter(m=>m.type==='借出').length, repairCnt=ms.filter(m=>m.type==='送修').length;
+  html+=`<div class="grid">
+    ${card(`<small>完成組別</small><div class="metric">${done}/${groups().length}</div>`,'kpi '+(done===groups().length?'kpi-ok':''))}
+    ${card(`<small>未結案異常</small><div class="metric">${cs.length}</div>`,'kpi '+(cs.length?'kpi-bad':'kpi-ok'))}
+    ${card(`<small>借出未還</small><div class="metric">${borrowCnt}</div>`,'kpi '+(borrowCnt?'kpi-warn':'kpi-ok'))}
+    ${card(`<small>維修中</small><div class="metric">${repairCnt}</div>`,'kpi '+(repairCnt?'kpi-warn':'kpi-ok'))}
+  </div>`;
+
+  html+=`<h2 class="section">本班點班進度</h2><div class="card-grid">`+groups().map((g,i)=>{
+    let s=ss[i],p=progress(s),pct=p[1]?Math.round(p[0]/p[1]*100):0,isDone=s?.status==='已完成';
+    return card(`<div class="row between">
+      <div>
+        <div class="row" style="gap:8px"><h3>${esc(g)}</h3>${s?statusPill(s.status):pill('尚未開始')}</div>
+        <small>${s?esc(s.name)+' · ':''}${p[0]} / ${p[1]||taskItems(g).length} 項／位置（${pct}%）</small>
+      </div>
+      ${role==='nurse'?btn(isDone?'查看紀錄':s?'繼續點班':'開始點班',isDone?"go('history')":`start(${js(g)})`,isDone?'good':'primary'):''}
+    </div><div class="bar ${isDone?'bar-done':''}"><span style="width:${pct}%"></span></div>`,isDone?'is-ok':'');
+  }).join('')+`</div>`;
+
+  html+=`<h2 class="section">待追蹤事項</h2>`;
+  if(!cs.length&&!ms.length){
+    html+=card(`<div class="row"><span class="pill pill-ok">✓ 狀態正常</span><span class="muted">目前無未結案異常或外借／送修待追蹤項目</span></div>`);
+  }else{
+    html+=`<div class="card-grid">`
+      +cs.map(c=>caseCard(c)).join('')
+      +ms.map(m=>card(`<div class="row between"><b>${esc(m.name)} ${esc(m.device)}</b>${pill(esc(m.type),'pill-warn')}</div><p style="margin-top:6px">去向：${esc(m.target)} · 數量 ${m.qty}</p><small>${esc(m.time)} · ${esc(m.person)}</small><div class="row" style="margin-top:8px">${m.item?btn(m.type==='借出'?'辦理歸還':'修復收回',`closeMove(${js(m.id)})`,'sm'):btn('對應來源物品',`linkSource(${js(m.id)})`,'sm')}${btn('追蹤歷程',`moveTrail(${js(m.id)})`,'sm ghost')}</div>`,'is-warn')).join('')
+      +`</div>`;
+  }
+  return html;
+}
+
+function countPage(){
+  let s=S();
+  if(!s||s.owner!==actor||s.status==='已完成'){
+    return title('點班作業','請選擇組別並辨識員編開始或繼續點班')
+      +`<div class="card-grid">`+groups().map(g=>{
+        let gs=db.sessions[key(g)];
+        return card(`<div class="row between">
+          <div><h3>${esc(g)}</h3><small>${gs?esc(gs.name)+' · '+gs.status:'尚未開始'}</small></div>
+          ${btn('進入點班',`start(${js(g)})`,'primary')}
+        </div>`);
+      }).join('')+`</div>`;
+  }
+
+  let p=progress(s),isArea=['area','mixed'].includes(U().mode),pct=p[1]?Math.round(p[0]/p[1]*100):0;
+  let allAreas=[...new Set([...U().areas,...Object.values(s.rows).map(r=>r.loc)])];
+  if(!allAreas.includes(area))area=allAreas[0];
+  let allRows=Object.entries(s.rows).filter(([k,r])=>!isArea||view==='item'||r.loc===area); let rows=allRows.filter(([k,r])=>countMatch(s,r));
+
+  let html=title(esc(group)+'｜點班作業',esc(s.name)+'（'+esc(s.owner)+'）· 已確認 '+p[0]+' / '+p[1]+'（'+pct+'%）');
+  html+=`<div class="toolbar">
+    ${btn('返回／暫存',"go('home')",'ghost')}
+    ${isArea?btn(view==='area'?'切換依物品檢視':'切換依區域檢視',"view=view==='area'?'item':'area';render()",'ghost'):''}
+    ${isArea&&view==='area'?btn('＋ 新增現場物品','addRoom()'):''}
+  </div>`;
+  html+=`<div class="search-box"><input id="countQuery" placeholder="搜尋物品名稱或設備編號" value="${esc(countQuery)}" oninput="changeCountQuery(this.value)"></div>`;
+  html+=`<div class="bar ${p[0]===p[1]&&p[1]?'bar-done':''}" style="margin-bottom:14px"><span style="width:${pct}%"></span></div>`;
+
+  let cardsHtml=rows.length
+    ?`<div class="card-grid">${rows.map(([k,r])=>rowCard(k,r,s.items.find(i=>i.id===r.item))).join('')}</div>`
+    :card(`<p class="muted" style="margin:0">目前沒有符合的物品。</p>`);
+
+  if(isArea&&view==='area'){
+    let areaDone=s.roomsDone.includes(area);
+    let content=`<div class="row between" style="margin-bottom:10px">
+      <h2 style="margin:0">${esc(area)} ${areaDone?pill('✓ 本區已完成','pill-ok'):pill('點班中','pill-info')}</h2>
+      <small>本區 ${allRows.filter(([,r])=>r.ok).length} / ${allRows.length} 項已確認</small>
+    </div>`+cardsHtml+incomingPanel(s,area);
+    html+=`<div class="split">
+      <div class="side">${allAreas.map(a=>{
+        let done=s.roomsDone.includes(a);
+        return `<button type="button" class="${a===area?'active':done?'done':''}" onclick="area=${js(a)};render()">${esc(a)}${done?' ✓':''}</button>`;
+      }).join('')}</div>
+      <div>${content}</div>
+    </div>`;
+    html+=`<div class="sticky">${btn(areaDone?'本區已完成':'完成本區點班','finishArea()','good')}${btn('核對並送出','review()','primary')}</div>`;
+  }else{
+    html+=cardsHtml+incomingPanel(s,'');
+    html+=`<div class="sticky">${isArea?btn('確認目前物品清單','finishVisible()','good')+btn('核對並送出','review()','primary'):btn('核對並送出','finishAll()','primary')}</div>`;
+  }
+  return html;
+}
+
+function rowCard(k,r,i){
+  if(!i)return '';
+  let isAb=i.mode==='status'&&r.statusChecked&&r.status==='異常';
+  let controls=i.mode==='status'
+    ?`<div class="row" style="margin-top:10px">
+        ${btn('✓ 正常',`statusRow(${js(k)},'正常')`,r.statusChecked&&r.status==='正常'?'good':'')}
+        ${btn('⚠ 異常',`statusRow(${js(k)},'異常')`,r.statusChecked&&r.status==='異常'?'danger':'')}
+      </div>`
+    :`<div class="row between" style="margin-top:10px">
+        <div class="count-control"><small>實際數量</small><div class="stepper">
+          ${btn('−',`adjust(${js(k)},-1)`)}
+          <input class="qty-input" aria-label="實際數量" type="number" min="0" step="1" value="${r.q}" onchange="setQty(${js(k)},this.value)">
+          ${btn('＋',`adjust(${js(k)},1)`)}
+          <span class="unit-txt">${esc(i.unit)}</span>
+        </div></div>
+        
+      </div>`;
+
+  let badge=isAb?pill('異常','pill-bad'):i.mode==='status'?(r.statusChecked?pill('已選擇','pill-ok'):pill('請選擇','pill-warn')):'';
+  return card(`<div>
+    <div class="row between">
+      <h3>${esc(i.name)}</h3>
+      ${badge}
+    </div>
+    <p class="muted" style="margin-top:4px">${esc(r.loc)} · ${i.mode==='multi'?'全單位應有':'應有'} ${i.mode==='multi'?i.qty:r.old} ${esc(i.unit)}</p>
+  </div>
+  ${controls}
+  ${i.bed&&(U().beds[r.loc]||[]).length?field('床號',`<select onchange="setBed(${js(k)},this.value)"><option value="">選擇床號</option>${(U().beds[r.loc]||[]).map(b=>`<option ${r.bed===b?'selected':''}>${esc(b)}</option>`).join('')}</select>`):''}
+  ${i.serial?`<details><summary>設備編號（${r.ids.length} 台）${i.strict?' · 需逐台核對':''}</summary>
+    ${r.ids.map(id=>`<div class="row between" style="padding:4px 0;border-bottom:1px dashed var(--line)"><span>${esc(id)}</span>${btn('移除',`removeID(${js(k)},${js(id)})`,'sm danger')}</div>`).join('')}
+    <div style="margin-top:8px">${(['area','mixed'].includes(U().mode)&&view==='area')?'':btn('手動選擇設備',`manualDevice(${js(r.loc)})`,'sm ghost')}</div>
+  </details>`:''}`,isAb?'is-bad':r.ok?'is-ok':'');
+}
+
+function editRow(k,fn){let s=S();fn(s.rows[k]);s.roomsDone=s.roomsDone.filter(a=>a!==s.rows[k].loc);save();render()}
+function adjust(k,n){editRow(k,r=>{r.q=Math.max(0,r.q+n);r.ok=false})}
+function setQty(k,v){let n=Number(v);if(v===''||!Number.isInteger(n)||n<0){notify('請輸入 0 或正整數');render();return}let s=S(),r=s.rows[k];if(r.q!==n){r.q=n;r.ok=false;s.roomsDone=s.roomsDone.filter(a=>a!==r.loc);save()}}
+
+function setBed(k,b){editRow(k,r=>{r.bed=b;r.ok=false})}
+function removeID(k,id){editRow(k,r=>{r.ids=r.ids.filter(x=>x!==id);r.q=Math.max(0,r.q-1);r.ok=false})}
+function statusRow(k,v){editRow(k,r=>{r.status=v;r.statusChecked=true;r.ok=false})}
+function confirmRow(k){
+  let r=S().rows[k],i=S().items.find(i=>i.id===r.item);
+  if(i.bed&&r.q>0&&(U().beds[r.loc]||[]).length&&!r.bed){notify('請先選擇床號');return}
+  if(i.strict&&r.ids.length!==r.q){notify('須逐台確認：設備編號數量與實際數量不同');return}
+  editRow(k,r=>{r.ok=true;r.time=now()});
+}
+function finishArea(){let s=S();if(!validateRows(s,Object.values(s.rows).filter(r=>r.loc===area)))return;for(let r of Object.values(s.rows).filter(r=>r.loc===area)){r.ok=true;r.time=now()}s.roomsDone=[...new Set([...s.roomsDone,area])];save();let next=U().areas.find(a=>!s.roomsDone.includes(a));if(next)area=next;render();notify('區域點班完成')}
+
+function addRoom(){
+  let s=S();
+  modal(`<h2>新增現場物品</h2>
+    <div class="formgrid">
+      <div>${field('區域',sel('al',U().areas,area))}</div>
+      <div>${field('新增數量',inp('aq',1,'number'))}</div>
+    </div>
+    ${field('物品',`<select id="ai">${s.items.filter(i=>i.mode==='multi').map(i=>`<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('')}</select>`)}
+    <p class="muted" style="margin-top:8px">只新增現場位置分布，不增加單位物品總數。</p>
+    <div class="dlg-actions">
+      ${btn('取消','closeD()','ghost')}
+      ${btn('新增','addRoomSave()','primary')}
+    </div>`);
+}
+function addRoomSave(){
+  let id=$('ai').value,l=$('al').value,q=Number($('aq').value),s=S();
+  if(!id||!Number.isInteger(q)||q<1)return notify('請輸入正整數');
+  let k=id+'|'+l,r=s.rows[k]||{item:id,loc:l,q:0,old:0,ids:[],bed:'',status:'正常'};
+  r.q+=q;r.ok=false;s.rows[k]=r;s.roomsDone=s.roomsDone.filter(a=>a!==l);area=l;save();closeD();render();notify('已新增現場數量');
+}
+
+function scanRoom(loc=area){
+  modal(`<h2>設備辨識</h2>
+    ${field('目前位置',sel('sl',U().areas,loc))}
+    ${field('QR Code／設備編號',inp('sc'))}
+    <div class="row" style="margin-top:10px">
+      ${btn('▣ 開啟相機',"scanInto('sc')",'ghost')}
+      ${btn('確認設備','scanRoomSave()','primary')}
+    </div>
+    ${field('或手動選擇設備',`<select onchange="$('sc').value=this.value"><option value="">請選擇單位內設備</option>${U().devices.filter(d=>d.state==='in').map(d=>`<option>${esc(d.id)}</option>`).join('')}</select>`)}
+    <p class="muted" style="margin-top:8px">可反覆辨識同一設備，系統不會重複累計。</p>
+    <div class="dlg-actions">
+      ${btn('結束掃描','closeD()','ghost')}
+    </div>`);
+}
+function scanRoomSave(){
+  let code=$('sc').value.trim(),l=$('sl').value,d=U().devices.find(d=>d.id===code||d.qr===code),s=S();
+  if(!d)return notify('找不到設備');
+  if(d.state!=='in')return notify('設備在借出／送修狀態，請先辦理收回');
+  if(!s.items.some(i=>i.id===d.item))return notify('設備不在本組點班項目');
+  let k=d.item+'|'+l,r=s.rows[k]||{item:d.item,loc:l,q:0,old:0,ids:[],bed:'',status:'正常'};
+  if(r.ids.includes(d.id)){
+    r.verified=[...new Set([...(r.verified||[]),d.id])];
+    save();$('sc').value='';notify('已確認 '+d.id+'，不重複計算');render();return;
+  }
+  for(let [rk,x] of Object.entries(s.rows))if(rk!==k&&x.ids.includes(d.id)){
+    x.ids=x.ids.filter(id=>id!==d.id);x.q=Math.max(0,x.q-1);x.ok=false;s.roomsDone=s.roomsDone.filter(a=>a!==x.loc);
+  }
+  r.ids.push(d.id);r.verified=[...new Set([...(r.verified||[]),d.id])];r.q++;r.ok=false;s.rows[k]=r;s.roomsDone=s.roomsDone.filter(a=>a!==l);
+  let old=d.loc;d.loc=l;
+  if(old!==l){
+    let dist=U().dist[d.item]||{};
+    dist[old]=Math.max(0,(dist[old]||0)-1);
+    dist[l]=(dist[l]||0)+1;
+    U().dist[d.item]=dist;
+  }
+  log('掃描位置確認',d.id+' '+old+' → '+l);area=l;$('sc').value='';notify('已登記 '+d.id);render();
+}
+
+function results(s){
+  return s.items.map(i=>{
+    let rs=Object.values(s.rows).filter(r=>r.item===i.id),
+      q=rs.filter(r=>r.ok).reduce((a,r)=>a+r.q,0),
+      out=external(i),
+      diff=q+out-i.qty;
+    return {i,q,out,diff,ab:i.mode==='status'?rs.some(r=>r.status==='異常'):!i.consume&&diff!==0};
+  });
+}
+
+function review(){
+  let s=S();if(!s)return;
+  let pending=Object.values(s.rows).filter(r=>!r.ok).length,
+    missing=['area','mixed'].includes(U().mode)?[...new Set([...U().areas,...Object.values(s.rows).map(r=>r.loc)])].filter(a=>!s.roomsDone.includes(a)):s.roomsDone.includes('__all__')&&pending===0?[]:['本組'];
+  if(pending||missing.length){notify('請先完成所有區域／本組點班，再送出');return}
+  let rr=results(s);
+  modal(`<h2>本班點班核對</h2>
+    <p class="muted">確認送出後將保留本班紀錄，異常項目將自動轉入跨班追蹤。</p>
+    ${rr.map(({i,q,out,diff,ab})=>card(`
+      <div class="row between">
+        <b>${esc(i.name)}</b>
+        <span class="pill ${ab?'pill-bad':'pill-ok'}">${i.mode==='status'?(ab?'功能異常':'正常'):i.consume?'實際庫存 '+q:diff===0?'數量相符':diff<0?'短缺 '+(-diff):'多出 '+diff}</span>
+      </div>
+      <p class="muted" style="margin:4px 0 0">應有 ${i.qty} · 實際 ${q} · 借出／送修 ${out}</p>
+      ${ab?field('異常說明（必填）',`<textarea id="note_${i.id}" placeholder="請填寫原因或查找經過"></textarea>`):''}
+    `,ab?'is-bad':'is-ok')).join('')}
+    <div class="dlg-actions">
+      ${btn('返回','closeD()','ghost')}
+      ${btn('確認送出','submitCount()','primary')}
+    </div>`);
+}
+
+function submitCount(){
+  let s=S(),rr=results(s);
+  let missingNote=rr.find(r=>r.ab&&!$('note_'+r.i.id).value.trim());if(missingNote){$('note_'+missingNote.i.id).focus();return notify('請補充 '+missingNote.i.name+' 的異常原因')}
+  for(let r of rr){
+    let existing=db.cases.find(c=>c.unit===unit&&c.item===r.i.id&&c.status!=='已結案');
+    if(r.ab){
+      let detail=$('note_'+r.i.id).value.trim();r.reason=detail;
+      if(!existing){existing={id:uid(),unit,item:r.i.id,name:r.i.name,first:now(),status:'追蹤中',history:[]};db.cases.unshift(existing)}
+      existing.status='追蹤中';existing.detail=detail;existing.remaining=r.diff<0?-r.diff:0;existing.kind=r.i.mode==='status'?'功能異常':r.diff<0?'短缺':'多出';
+      existing.history.push({time:now(),person:s.name,text:detail+'（差異 '+r.diff+'）'});
+    }else if(existing&&existing.status==='追蹤中'){
+      existing.status='已找到待結案';
+      existing.history.push({time:now(),person:s.name,text:'本班核對恢復正常'});
+    }
+    if(r.i.mode!=='status'){
+      U().dist[r.i.id]={};
+      for(let row of Object.values(s.rows).filter(x=>x.item===r.i.id)){
+        U().dist[r.i.id][row.loc]=(U().dist[r.i.id][row.loc]||0)+row.q;
+        for(let id of row.ids){
+          let d=U().devices.find(x=>x.id===id);
+          if(d&&d.state==='in'){d.loc=row.loc;d.bed=row.bed}
+        }
+      }
+    }
+  }
+  s.result=rr;s.end=now();s.status='已完成';
+  log('完成點班',s.group,s.owner);
+  closeD();go('home');notify('點班完成，異常已登記');
+}
+
+function searchPage(){
+  let q=filter.toLowerCase();
+  return title('物品查詢','顯示最近一次確認位置（非即時定位）')
+    +`<div class="search-box"><input placeholder="輸入物品名稱或設備編號快速查詢..." value="${esc(filter)}" oninput="filter=this.value;refreshSearch()"></div>`
+    +`<div id="searchResults">${searchResults(q)}</div>`;
+}
+function refreshSearch(){$('searchResults').innerHTML=searchResults(filter.toLowerCase())}
+function searchResults(q){
+  let list=U().items.filter(i=>i.active&&(i.name.toLowerCase().includes(q)||U().devices.some(d=>d.item===i.id&&d.id.toLowerCase().includes(q))));
+  if(!list.length)return card(`<div class="empty-state">沒有符合的項目</div>`);
+  return `<div class="card-grid">`+list.map(i=>card(`<div>
+    <div class="row between">
+      <h3>${esc(i.name)}</h3>
+      ${pill('應有 '+i.qty+' '+esc(i.unit),'pill-info')}
+    </div>
+    <p class="muted" style="margin-top:4px">單位外：${external(i)} ${esc(i.unit)} · ${esc(i.group)}</p>
+    <div class="pills-wrap">${Object.entries(U().dist[i.id]||{}).map(([l,n])=>pill(esc(l)+' · '+n,'pill-ok')).join('')}</div>
+    <details><summary>設備明細與異動歷程</summary>
+      ${U().devices.filter(d=>d.item===i.id).map(d=>`<div class="row between" style="padding:4px 0;border-bottom:1px dashed var(--line)"><b>${esc(d.id)}</b><span>${esc(d.loc)} ${esc(d.bed)} · ${d.state==='in'?pill('單位內','pill-ok'):pill(esc(d.state),'pill-warn')}</span></div>`).join('')||'<p class="muted">無個別編號設備</p>'}
+      <div style="margin-top:6px">${db.moves.filter(m=>m.unit===unit&&m.item===i.id).map(m=>`<div><small>${esc(m.time)} · ${esc(m.type)} → ${esc(m.target)}</small></div>`).join('')}</div>
+    </details>
+  </div>`)).join('')+`</div>`;
+}
+
+function movePage(){
+  let ms=db.moves.filter(m=>m.unit===unit),
+    open=ms.filter(m=>!m.closed&&['借出','送修'].includes(m.type));
+  return title('物品異動','辦理借出、歸還、送修及修復收回')
+    +`<div class="grid cols-2">${['借出','送修'].map(t=>btn('＋ '+t,`beginMove(${js(t)})`,'primary')).join('')}</div>`
+    +`<h2 class="section">待收回設備（${open.length}）</h2>`
+    +(open.length
+      ?`<div class="card-grid">`+open.map(m=>{
+        let over=false;
+        return card(`<div class="row between">
+          <div>
+            <div class="row" style="gap:6px"><b>${esc(m.name)} ${esc(m.device)}</b>${pill(esc(m.type),'pill-warn')}${over?pill('逾期未收回','pill-bad'):''}</div>
+            <p style="margin:6px 0 2px">數量 ${m.qty} · 去向：${esc(m.target)}</p>
+            <small>${esc(m.time)} · ${esc(m.person)}</small>
+            ${m.bilateral&&!m.received?'<p class="warn" style="margin:4px 0 0">待借用單位確認</p>':''}
+          </div>
+          <div class="btn-group">
+            ${btn(m.type==='借出'?'辦理歸還':'修復收回',`closeMove(${js(m.id)})`,'good')}
+            ${m.bilateral&&!m.received?btn('模擬借用方確認',`receiveMove(${js(m.id)})`,'sm ghost'):''}
+          </div>
+        </div>`,over?'is-bad':'is-warn');
+      }).join('')+`</div>`
+      :card(`<div class="row"><span class="pill pill-ok">✓ 全部收回</span><span class="muted">目前沒有待收回的借出或送修設備</span></div>`))
+    +`<h2 class="section">異動紀錄</h2>`
+    +table(['時間','物品','類型','數量','去向','人員','狀態'],ms.map(m=>[
+      esc(m.time),`<b>${esc(m.name)}</b> ${esc(m.device)}`,pill(esc(m.type),'pill-info'),m.qty,esc(m.target),esc(m.person),statusPill(m.closed?'完成':'追蹤中')
+    ]));
+}
+
+function beginMove(type){
+  verify(()=>{
+    modal(`<h2>辦理${type}</h2>
+      ${field('掃描／輸入設備編號（編號管理設備必填）',inp('mc'))}
+      <div class="row" style="margin-top:8px">
+        ${btn('▣ 掃描 QR',"scanInto('mc')",'sm ghost')}
+        ${btn('帶入設備資料','matchMove()','sm')}
+      </div>
+      <div class="formgrid">
+        <div>${field('物品',`<select id="mi">${U().items.filter(i=>i.active&&i.mode!=='status').map(i=>`<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('')}</select>`)}</div>
+        <div>${field('數量',inp('mq',1,'number'))}</div>
+        <div>${field('原位置',sel('mf',U().areas,U().areas[0]))}</div>
+        <div>${field('去向',type==='借出'?targetSelect('mt'):inp('mt','醫工室'))}</div>
+      </div>
+      
+      ${field('備註／故障原因','<textarea id="mn" placeholder="可填寫借用單位聯絡人或故障現象"></textarea>')}
+      <div class="dlg-actions">
+        ${btn('取消','closeD()','ghost')}
+        ${btn('確認'+type,`saveMove(${js(type)})`,'primary')}
+      </div>`);
+  });
+}
+function matchMove(){
+  let d=U().devices.find(d=>d.id===$('mc').value.trim()||d.qr===$('mc').value.trim());
+  if(!d)return notify('查無設備');
+  $('mi').value=d.item;$('mq').value=1;$('mf').value=d.loc;notify('已帶入設備 '+d.id);
+}
+function saveMove(type){
+  let code=$('mc').value.trim(),d=U().devices.find(d=>d.id===code||d.qr===code),i=I(d?.item||$('mi').value),q=d?1:Number($('mq').value),from=d?.loc||$('mf').value,target=$('mt').value.trim();
+  if(code&&!d||!i||!target||!Number.isInteger(q)||q<1)return notify('請確認設備、數量及去向');
+  if(i.serial&&!d)return notify('編號管理設備請選擇或掃描個別編號');
+  let existing=type==='借出'&&db.moves.find(m=>m.reported&&m.unit===unit&&m.item===i.id&&m.target===target&&!m.closed&&m.qty===q&&(!d||m.device===d.id));if(existing){existing.reported=false;existing.person=personName(actor);existing.note=(existing.note||'')+'；借出方補充：'+$('mn').value;log('確認既有借出',i.name+' → '+target);closeD();render();return notify('已對應借入方補登，不重複建立')}
+  if(d&&d.state!=='in')return notify('設備已借出或送修，請查詢異動紀錄');
+  let dist=U().dist[i.id]||{};
+  if((dist[from]||0)<q)return notify('原位置數量不足，請先核對');
+  dist[from]-=q;
+  if(type==='位置異動')dist[target]=(dist[target]||0)+q;
+  U().dist[i.id]=dist;
+  if(d){d.loc=target;d.state=type==='位置異動'?'in':type}
+  let m={id:uid(),unit,item:i.id,name:i.name,device:d?.id||'',qty:q,type,target,from,time:now(),person:personName(actor),expected:$('me')?.value||'',bilateral:$('mb')?.checked||false,received:false,note:$('mn').value,closed:type==='位置異動'};
+  db.moves.unshift(m);syncMove(m,false);syncIncoming(m);log(type,i.name+' → '+target);closeD();render();notify('異動已儲存');
+}
+function syncMove(m,back){
+  for(let s of Object.values(db.sessions).filter(s=>s.unit===unit&&s.status!=='已完成'&&s.items.some(i=>i.id===m.item))){
+    let from=back?'':m.from,to=back?m.returnLoc:m.type==='位置異動'?m.target:'';
+    if(from){let r=s.rows[m.item+'|'+from];if(r){r.q=Math.max(0,r.q-m.qty);r.ids=r.ids.filter(x=>x!==m.device);r.ok=false}}
+    if(to){let k=m.item+'|'+to,r=s.rows[k]||{item:m.item,loc:to,q:0,old:0,ok:false,ids:[],bed:'',status:'正常'};r.q+=m.qty;if(m.device&&!r.ids.includes(m.device))r.ids.push(m.device);r.ok=false;s.rows[k]=r}
+    s.roomsDone=s.roomsDone.filter(a=>a!==from&&a!==to);
+  }
+}
+function receiveMove(id){let m=db.moves.find(x=>x.id===id);m.received=true;log('借用方確認（模擬）',m.name);render()}
+function closeMove(id){
+  verify(()=>{
+    let m=db.moves.find(x=>x.id===id);
+    modal(`<h2>${m.type==='借出'?'辦理歸還':'修復收回'}</h2>
+      <p><b>${esc(m.name)} ${esc(m.device)}</b> · 數量 ${m.qty}</p>
+      ${field('收回存放位置',sel('rl',U().areas,m.from))}
+      <label class="chk-chip" style="margin-top:12px"><input type="checkbox" id="rc"><span>已實際收回${m.type==='送修'?'並確認功能正常':''}</span></label>
+      <div class="dlg-actions">
+        ${btn('取消','closeD()','ghost')}
+        ${btn('確認收回',`returnMove(${js(id)})`,'primary')}
+      </div>`);
+  });
+}
+function returnMove(id){
+  if(!$('rc').checked)return notify('請確認已實際收回');
+  let m=db.moves.find(x=>x.id===id),l=$('rl').value,d=U().devices.find(d=>d.id===m.device);
+  m.closed=true;m.returnTime=now();m.returnPerson=personName(actor);m.returnLoc=l;
+  let reconciled=!m.reportedUnknown||Object.values(db.sessions).some(s=>s.unit===unit&&s.status==='已完成'&&s.end>=m.time&&s.result?.some(r=>r.i.id===m.item));
+  if(m.item&&reconciled){let dist=U().dist[m.item]||{};dist[l]=(dist[l]||0)+m.qty;U().dist[m.item]=dist;}
+  if(d){d.state='in';d.loc=l}
+  if(m.item&&reconciled)syncMove(m,true);else if(m.item)invalidateOwner(unit,m.item);syncIncoming(m);log('收回',m.name);closeD();render();notify('已收回');
+}
+
+function historyPage(){let ss=Object.values(db.sessions).filter(s=>s.unit===unit).sort((a,b)=>b.start.localeCompare(a.start));let done=ss.filter(s=>s.status==='已完成');return title(role==='nurse'?'追蹤歷程／點班紀錄':'點班核對結果','完成的點班可依異常篩選')+`<div class="toolbar">${btn('全部結果',"historyAb=false;render()",historyAb?'ghost':'primary')}${btn('只看異常',"historyAb=true;render()",historyAb?'primary':'ghost')}</div>`+table(['日期','班別','組別','人員','完成時間','核對結果','操作'],done.filter(s=>!historyAb||s.result?.some(r=>r.ab)).map(s=>[esc(s.day),esc(s.shift),esc(s.group),esc(s.name),esc(s.end||'—'),s.result?.some(r=>r.ab)?pill('異常 '+s.result.filter(r=>r.ab).length+' 項','pill-bad'):pill('數量相符／已記錄','pill-ok'),btn('查看結果',`detailSession(${js([s.unit,s.day,s.shift,s.group].join('|'))})`,'sm')]))+(role==='head'&&ss.some(s=>s.status!=='已完成')?`<details><summary>未完成點班／負責人移轉</summary>${table(['日期','班別','組別','人員','操作'],ss.filter(s=>s.status!=='已完成').map(s=>[esc(s.day),esc(s.shift),esc(s.group),esc(s.name),btn('移轉',`transfer(${js([s.unit,s.day,s.shift,s.group].join('|'))})`,'sm')]))}</details>`:'')+(role==='nurse'?'<h2 class="section">異常追蹤歷程</h2>'+casesList()+'<h2 class="section">借還／送修歷程</h2>'+table(['物品','異動','時間','去向','操作'],db.moves.filter(m=>m.unit===unit&&m.type!=='位置異動').map(m=>[esc(m.name),esc(m.type),esc(m.time),esc(m.target),btn('追蹤歷程',`moveTrail(${js(m.id)})`,'sm')])):'')}
+
+function detailSession(k,only=false){let s=db.sessions[k];let rs=s.result||[];modal(`<h2>點班核對結果</h2><p class="muted">${esc(s.day)} · ${esc(s.shift)} · ${esc(s.group)} · ${esc(s.name)}</p><div class="toolbar">${btn('全部',`detailSession(${js(k)},false)`,only?'ghost':'primary')}${btn('異常 '+rs.filter(r=>r.ab).length+' 項',`detailSession(${js(k)},true)`,only?'primary':'ghost')}</div>${rs.filter(r=>!only||r.ab).map(r=>card(`<div class="row between"><b>${esc(r.i.name)}</b>${pill(r.ab?(r.i.mode==='status'?'功能異常':r.diff<0?'短缺 '+(-r.diff):'多出 '+r.diff):r.i.consume?'已記錄':'正常',r.ab?'pill-bad':'pill-ok')}</div><small>應有 ${r.i.qty} · 實際 ${r.q} · 借出／送修 ${r.out}</small>${r.ab||r.reason?`<details><summary>${r.ab?'查看異常原因':'查看核對處理紀錄'}</summary>${esc(r.reason||'舊版紀錄未保存當班原因，請查看異常追蹤歷程。')}</details>`:''}`,r.ab?'is-bad':'')).join('')||'<p class="muted">沒有符合的核對結果</p>'}<div class="dlg-actions">${btn('關閉','closeD()','primary')}</div>`)}
+
+function transfer(k){
+  modal(`<h2>移轉點班負責人</h2>
+    ${field('新負責員編',inp('tr'))}
+    ${field('移轉原因',inp('why'))}
+    <div class="dlg-actions">
+      ${btn('取消','closeD()','ghost')}
+      ${btn('確認移轉',`transferSave(${js(k)})`,'primary')}
+    </div>`);
+}
+function transferSave(k){
+  let id=$('tr').value.trim().toUpperCase(),why=$('why').value.trim();
+  if(!why||!U().staff.some(p=>p.id===id&&p.active))return notify('請填有效員編及原因');
+  let s=db.sessions[k];log('移轉負責人',s.owner+' → '+id+' '+why,'護理長');
+  s.owner=id;s.name=personName(id);save();closeD();render();
+}
+
+function casesList(){let list=db.cases.filter(c=>c.unit===unit);return list.length?`<div class="card-grid">${list.map(c=>caseCard(c)).join('')}</div>`:card('<div class="empty-state">目前無異常案件</div>')}
+
+function casesPage(){return title('異常追蹤','跨班累積同一案件，由護理長確認結案')+casesList()}
+
+function found(id){trackCase(id,'找到')}
+
+function foundSave(id){saveTrack(id,'找到')}
+
+function caseNote(id){
+  modal(`<h2>新增處理紀錄</h2>
+    ${field('處理說明','<textarea id="cn" placeholder="請輸入查找或處理進度"></textarea>')}
+    <div class="dlg-actions">
+      ${btn('取消','closeD()','ghost')}
+      ${btn('儲存',`caseNoteSave(${js(id)})`,'primary')}
+    </div>`);
+}
+function caseNoteSave(id){
+  let t=$('cn').value.trim();if(!t)return;
+  db.cases.find(c=>c.id===id).history.push({time:now(),person:'護理長',text:t});
+  save();closeD();render();
+}
+function finishCase(id){
+  let c=db.cases.find(x=>x.id===id);
+  if(!confirm('確認結案？'))return;
+  c.status='已結案';c.history.push({time:now(),person:'護理長',text:'確認結案'});
+  log('異常結案',c.name,'護理長');render();
+}
+
+function itemsPage(){
+  return title('物品及點班項目','修改設定僅影響新建立的點班工作')+(unit==='12B'?card('<b>12B 財產點班清單</b><p class="muted">依 1130910(12B) 工作表匯入 '+U().items.filter(i=>i.source).length+' 項。移動式物品暫設跨區域；治療室與其他為原表分類，房間分布尚未實地確認。可依實際情況修改。</p>'):'')
+    +`<div class="toolbar">${btn('＋ 新增項目',"editItem('')",'primary')}${btn('匯入設備 CSV','importDevices()','ghost')}${btn('匯出清單','exportItems()','ghost')}</div>`
+    +table(['項目','應有','模式','組別','位置','編號','狀態','操作'],U().items.map(i=>[
+      `<b>${esc(i.name)}</b>`,i.qty+' '+esc(i.unit),pill(({fixed:'固定',multi:'跨區域',status:'功能狀態'})[i.mode],'pill-info'),
+      esc(i.group),esc(i.area),i.serial?pill('有','pill-info'):'無',statusPill(i.active?'啟用':'停用'),
+      `<div class="btn-group">${btn('編輯',`editItem(${js(i.id)})`,'sm')}${btn('設備',`deviceList(${js(i.id)})`,'sm ghost')}</div>`
+    ]));
+}
+
+function editItem(id){
+  let i=I(id)||{name:'',qty:1,unit:'台',mode:'fixed',area:U().areas[0],group:U().groups[0],active:true,shifts:['白班','小夜班','大夜班'],freq:'shift',days:['1'],date:'1',specific:day()};
+  modal(`<h2>${id?'編輯':'新增'}點班項目</h2>
+    ${i.source?`<p class="muted">${esc(i.source)} · ${esc(i.sourceNote)}</p>`:''}
+    ${field('名稱',inp('in',i.name))}${field('全院共用名稱（選填）',`<select id="icat"><option value="">自動依名稱比對／未分類</option>${db.catalog.map(c=>`<option value="${esc(c.id)}" ${i.catalogId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`)}<small>保留單位名稱，跨單位搜尋使用共用名稱與別名。</small>
+    <div class="formgrid">
+      <div>${field('應有數量',inp('iq',i.qty,'number'))}</div>
+      <div>${field('計量單位',inp('iu',i.unit))}</div>
+      <div>${field('點班模式',`<select id="im"><option value="fixed" ${i.mode==='fixed'?'selected':''}>固定數量</option><option value="multi" ${i.mode==='multi'?'selected':''}>跨區域數量</option><option value="status" ${i.mode==='status'?'selected':''}>功能狀態</option></select>`)}</div>
+      <div>${field('組別',sel('ig',U().groups,i.group))}</div>
+      <div>${field('預設位置',sel('ia',U().areas,i.area))}</div>
+      <div>${field('排程頻率',`<select id="if" onchange="scheduleFields()"><option value="shift" ${i.freq==='shift'?'selected':''}>每日指定班別</option><option value="weekly" ${i.freq==='weekly'?'selected':''}>每週指定星期</option><option value="monthly" ${i.freq==='monthly'?'selected':''}>每月指定日期</option><option value="specific" ${i.freq==='specific'?'selected':''}>指定日期</option></select>`)}</div>
+    </div>
+    <label>項目管理屬性</label>
+    <div class="chk-grid">
+      ${[['serial','管理個別編號'],['strict','每班逐台確認'],['bed','需確認床號'],['consume','消耗衛材'],['active','啟用項目']].map(([k,t])=>`<label class="chk-chip"><input id="i_${k}" type="checkbox" ${i[k]?'checked':''}><span>${t}</span></label>`).join('')}
+    </div>
+    <hr>
+    <label>適用班別</label>
+    <div class="chk-grid">
+      ${['白班','小夜班','大夜班'].map((s,n)=>`<label class="chk-chip"><input type="checkbox" id="sh${n}" ${i.shifts.includes(s)?'checked':''}><span>${s}</span></label>`).join('')}
+    </div>
+    <div id="weekFields"><label>每週哪幾天需要點班？</label><p class="muted">例如只在星期一白班點班，請選星期一及白班。</p>
+    <div class="chk-grid compact">
+      ${['日','一','二','三','四','五','六'].map((s,n)=>`<label class="chk-chip"><input type="checkbox" id="wd${n}" ${i.days.includes(String(n))?'checked':''}><span>${s}</span></label>`).join('')}
+    </div></div>
+    <div id="monthFields">${field('每月幾號點班',inp('idate',i.date,'number'))}</div>
+    <div id="dateFields">${field('指定日期',inp('ispec',i.specific,'date'))}</div>
+    ${field('異動原因（修改數量時必填）',inp('ir'))}
+    <div class="dlg-actions">
+      ${btn('取消','closeD()','ghost')}
+      ${btn('儲存',`saveItem(${js(id)})`,'primary')}
+    </div>`);scheduleFields();
+}
+
+function saveItem(id){
+  let old=I(id),qty=Number($('iq').value),name=$('in').value.trim(),reason=$('ir').value.trim();
+  if(!name||!Number.isInteger(qty)||qty<0||old&&old.qty!==qty&&!reason)return notify('請確認名稱、數量及異動原因');
+  let i={...(old||{}),id:id||uid(),name,qty,unit:$('iu').value,mode:$('im').value,area:$('ia').value,group:$('ig').value,freq:$('if').value,shifts:['白班','小夜班','大夜班'].filter((s,n)=>$('sh'+n).checked),days:Array.from({length:7},(_,n)=>String(n)).filter(n=>$('wd'+n).checked),date:$('idate').value,specific:$('ispec').value};
+  i.catalogId=$('icat').value;if(i.freq==='monthly'&&(!Number.isInteger(Number(i.date))||Number(i.date)<1||Number(i.date)>31)||i.freq==='specific'&&!i.specific)return notify('請設定有效日期');
+  for(let k of ['serial','strict','bed','consume','active'])i[k]=$('i_'+k).checked;
+  if(i.strict&&!i.serial||!i.shifts.length||i.freq==='weekly'&&!i.days.length)return notify('請確認逐台管理及排程設定');
+  if(old){U().items[U().items.indexOf(old)]=i;if(old.qty!==qty)log('數量異動',name+' '+old.qty+' → '+qty+' '+reason,'護理長')}
+  else{U().items.push(i);U().dist[i.id]={[i.area]:qty}}
+  log('項目設定',name,'護理長');closeD();render();
+}
+
+function deviceList(id){
+  let i=I(id),devs=U().devices.filter(d=>d.item===id);
+  modal(`<h2>${esc(i.name)}｜個別設備（${devs.length}）</h2>
+    ${devs.length?devs.map(d=>card(`<div class="row between">
+      <div><b>${esc(d.id)}</b><br><small>QR：${esc(d.qr)} · 位置：${esc(d.loc)}</small></div>
+      ${btn('編輯',`editDevice(${js(id)},${js(d.id)})`,'sm')}
+    </div>`)).join(''):'<p class="muted">尚無登錄個別設備</p>'}
+    <div class="dlg-actions">
+      ${btn('關閉','closeD()','ghost')}
+      ${btn('＋ 新增設備',`editDevice(${js(id)},'')`,'primary')}
+    </div>`);
+}
+function editDevice(id,did){
+  closeD();
+  let d=U().devices.find(x=>x.id===did)||{id:'',qr:'',loc:U().areas[0]};
+  modal(`<h2>${did?'編輯':'新增'}設備資料</h2>
+    ${field('院內財產編號',inp('di',d.id))}
+    ${field('QR Code 識別碼',inp('dq',d.qr))}
+    ${field('最近位置',sel('dl',U().areas,d.loc))}
+    <div class="dlg-actions">
+      ${btn('取消','closeD()','ghost')}
+      ${btn('儲存',`saveDevice(${js(id)},${js(did)})`,'primary')}
+    </div>`);
+}
+function saveDevice(id,did){
+  let code=$('di').value.trim(),qr=$('dq').value.trim()||code;
+  if(!code||Object.values(db.units).some(u=>u.devices.some(d=>d.id!==did&&(d.id===code||d.qr===qr))))return notify('編號／識別碼不可重複');
+  let d=U().devices.find(x=>x.id===did);
+  if(d&&d.id!==code)return notify('既有財產編號不可直接更改');
+  if(d){d.qr=qr;d.loc=$('dl').value}else U().devices.push({id:code,qr,item:id,loc:$('dl').value,state:'in',bed:''});
+  log('設備資料維護',code,'護理長');closeD();render();
+}
+
+function download(name,data,type='text/plain'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function exportBackup(){download('Smart_Inventory_backup.json',JSON.stringify(db,null,2),'application/json')}
+function csv(rows){return '\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')}
+function exportItems(){download(unit+'_點班項目.csv',csv([['名稱','數量','單位','模式','組別','區域'],...U().items.map(i=>[i.name,i.qty,i.unit,i.mode,i.group,i.area])]),'text/csv')}
+
+function importDevices(){
+  modal(`<h2>批次匯入設備</h2>
+    <p class="muted">使用 Excel 另存 CSV UTF-8，欄位：項目名稱,財產編號,QR識別碼,位置。亦可直接貼上逗號或 Tab 分隔資料（不含標題）。</p>
+    <input type="file" accept=".csv,.txt" style="margin:8px 0" onchange="this.files[0]?.text().then(t=>$('csvdata').value=t)">
+    <textarea id="csvdata" rows="7" placeholder="範例：智慧輸液幫浦,IP-12B-007,IP-12B-007,準備室"></textarea>
+    <div class="dlg-actions">
+      ${btn('取消','closeD()','ghost')}
+      ${btn('開始匯入','doImport()','primary')}
+    </div>`);
+}
+function doImport(){
+  let lines=$('csvdata').value.replace(/^\ufeff/,'').trim().split(/\r?\n/),added=0,errors=[];
+  for(let l of lines){
+    let [name,id,qr,loc]=l.split(/\t|,/).map(s=>s.trim().replace(/^"|"$/g,''));
+    if(name==='項目名稱')continue;
+    let i=U().items.find(i=>i.name===name);
+    if(!i||!id||!U().areas.includes(loc)||Object.values(db.units).some(u=>u.devices.some(d=>d.id===id||d.qr===(qr||id)))){errors.push(l);continue}
+    U().devices.push({id,qr:qr||id,loc,item:i.id,state:'in',bed:''});added++;
+  }
+  log('批次匯入設備',added+' 筆','護理長');closeD();render();
+  alert('成功 '+added+' 筆；略過 '+errors.length+' 筆\n'+errors.join('\n'));
+}
+
+function settingsPage(){
+  let u=U();
+  return title('單位點班設定','前台將依此設定呈現對應的操作架構')
+    +`<div class="card-grid">`
+    +card(`<div>
+      <h2 style="margin-top:0">首頁架構</h2>
+      ${field('點班呈現模式',`<select id="um" onchange="showModeHelp()"><option value="group" ${u.mode==='group'?'selected':''}>分組點班</option><option value="area" ${u.mode==='area'?'selected':''}>區域／病室點班</option><option value="all" ${u.mode==='all'?'selected':''}>全單位清單</option><option value="mixed" ${u.mode==='mixed'?'selected':''}>組別＋區域</option></select>`)}
+      <div id="modeHelp" class="mode-help">${modeHelp(u.mode)}</div><div class="formgrid">
+        <div>${field('組別（每行一組）',`<textarea id="ug" rows="5">${esc(u.groups.join('\n'))}</textarea>`)}</div>
+        <div>${field('區域（每行一個）',`<textarea id="ua" rows="5">${esc(u.areas.join('\n'))}</textarea>`)}</div>
+      </div>
+    </div>
+    <div style="margin-top:14px">${btn('儲存架構設定','saveSettings()','primary')}</div>`)
+    +card(`<div>
+      <div class="row between"><h2 style="margin-top:0">病室與床號</h2>${btn('批次設定','batchRooms()','sm primary')}</div>
+      <p class="muted">單人房不需床號；多人房可自訂床號（如 011、012），保留開頭的 0。公共區域也不需床號。</p>
+      <div style="margin-top:8px">${u.areas.map(a=>`<div class="row between" style="padding:7px 0;border-bottom:1px dashed var(--line)">
+        <div><b>${esc(a)}</b> <span class="muted" style="margin-left:8px">${esc(roomType(a)==='single'?'單人房・不需床號':roomType(a)==='area'?'公共區域・不需床號':(u.beds[a]||[]).join('、')||'多人房・待設定床號')}</span></div>
+        ${btn('房型／床號',`editBeds(${js(a)})`,'sm ghost')}
+      </div>`).join('')}</div>
+    </div>`)
+    +`</div>`
+    +card(`<div class="row between">
+      <div><h2 style="margin:0">備份與還原</h2><small>匯出本機 JSON 備份，或恢復內建示範資料</small></div>
+      <div class="row">
+        ${btn('匯出本機資料','exportBackup()','ghost')}
+        ${btn('還原示範資料','resetDemo()','danger')}
+      </div>
+    </div>`);
+}
+function saveSettings(){
+  let u=U(),g=[...new Set($('ug').value.split('\n').map(s=>s.trim()).filter(Boolean))],a=[...new Set($('ua').value.split('\n').map(s=>s.trim()).filter(Boolean))];
+  if(!g.length||!a.length)return notify('至少保留一組與一個區域');
+  if(u.items.some(i=>i.active&&(!a.includes(i.area)||!g.includes(i.group)))||u.devices.some(d=>d.state==='in'&&!a.includes(d.loc)))return notify('有使用中的項目或設備，請先移轉再移除組別／區域');
+  u.mode=$('um').value;u.groups=g;u.areas=a;log('單位架構設定',u.mode,'護理長');render();notify('設定已儲存');
+}
+function roomType(a){return U().roomTypes?.[a]||((U().beds[a]||[]).length?'multi':a.endsWith('房')?'single':'area')}
+function editBeds(a){
+  const t=roomType(a);
+  modal(`<h2>${esc(a)}｜房型與床號</h2>
+    <label>區域類型</label><select id="roomtype" onchange="$('bedfields').hidden=this.value!=='multi'">
+      <option value="area" ${t==='area'?'selected':''}>公共區域（無床號）</option>
+      <option value="single" ${t==='single'?'selected':''}>單人房（無床號）</option>
+      <option value="multi" ${t==='multi'?'selected':''}>多人房（自訂床號）</option></select>
+    <div id="bedfields" ${t!=='multi'?'hidden':''}><label>每行輸入一個床號</label><textarea id="beds" rows="6" placeholder="011&#10;012">${esc((U().beds[a]||[]).join('\n'))}</textarea></div>
+    <div class="dlg-actions">${btn('取消','closeD()','ghost')}${btn('儲存',`saveBeds(${js(a)})`,'primary')}</div>`);
+}
+function saveBeds(a){
+  const t=$('roomtype').value;
+  let b=t==='multi'?[...new Set($('beds').value.split('\n').map(x=>x.trim()).filter(Boolean))]:[];
+  if(t==='multi'&&b.length<2)return notify('多人房請設定至少兩個床號；單人房請選無床號');
+  if(b.some(x=>Object.entries(U().beds).some(([k,v])=>k!==a&&v.includes(x))))return notify('床號已存在於其他病室');
+  U().roomTypes??={};U().roomTypes[a]=t;U().beds[a]=b;
+  for(const d of U().devices.filter(d=>d.state==='in'&&d.loc===a))if(!b.includes(d.bed))d.bed='';
+  log('房型與床號設定',a+' '+t+' '+b.join('、'),'護理長');closeD();render();
+}
+function resetDemo(){if(confirm('將清除本機所有操作紀錄並恢復示範資料，確定？')){db=seed();db.catalog=defaultCatalog();init14();save();unit='12B';go('home')}}
+
+function staffPage(){
+  return title('單位人員管理','維護員編與姓名對應，停用後仍保留歷史點班紀錄')
+    +`<div class="toolbar">${btn('＋ 新增人員',"editStaff('')",'primary')}${btn('批次匯入','importStaff()','ghost')}</div>`
+    +table(['員編','姓名','狀態','操作'],U().staff.map(s=>[
+      `<b>${esc(s.id)}</b>`,esc(s.name),statusPill(s.active?'啟用':'停用'),btn('編輯',`editStaff(${js(s.id)})`,'sm')
+    ]));
+}
+function editStaff(id){
+  let s=U().staff.find(x=>x.id===id)||{id:'',name:'',active:true};
+  modal(`<h2>${id?'編輯':'新增'}人員資料</h2>
+    <div class="formgrid">
+      <div>${field('員編',inp('si',s.id))}</div>
+      <div>${field('姓名',inp('sn',s.name))}</div>
+    </div>
+    <label class="chk-chip" style="margin-top:12px"><input type="checkbox" id="sa" ${s.active?'checked':''}><span>啟用此人員</span></label>
+    <div class="dlg-actions">
+      ${btn('取消','closeD()','ghost')}
+      ${btn('儲存',`saveStaff(${js(id)})`,'primary')}
+    </div>`);
+}
+function saveStaff(id){
+  let code=$('si').value.trim().toUpperCase(),name=$('sn').value.trim();
+  if(!code||!name||U().staff.some(s=>s.id===code&&s.id!==id))return notify('員編或姓名有誤／重複');
+  let s=U().staff.find(x=>x.id===id);
+  if(s&&code!==id)return notify('既有員編不可更改，請停用後新增');
+  if(s){s.name=name;s.active=$('sa').checked}else U().staff.push({id:code,name,active:$('sa').checked});
+  log('人員維護',code+' '+name,'護理長');closeD();render();
+}
+function importStaff(){
+  modal(`<h2>批次匯入人員</h2>
+    <p class="muted">每行格式：員編,姓名（支援從 Excel 直接複製貼上）</p>
+    <textarea id="st" rows="8" placeholder="N1004,林佳蓉"></textarea>
+    <div class="dlg-actions">
+      ${btn('取消','closeD()','ghost')}
+      ${btn('開始匯入','saveStaffImport()','primary')}
+    </div>`);
+}
+function saveStaffImport(){
+  let n=0;
+  for(let l of $('st').value.split('\n')){
+    let [id,name]=l.split(/,|\t/).map(s=>s.trim());id=id?.toUpperCase();
+    if(id&&name&&id!=='員編'&&!U().staff.some(s=>s.id===id)){U().staff.push({id,name,active:true});n++}
+  }
+  log('匯入人員',n+' 筆','護理長');closeD();render();notify('新增 '+n+' 筆');
+}
+
+function logsPage(){
+  return title('操作歷程','完整保留設定變更、掃描確認與物品異動紀錄')
+    +`<div class="toolbar">${btn('匯出 CSV','exportLogs()','ghost')}</div>`
+    +table(['時間','單位','操作','內容','人員'],db.logs.filter(l=>role==='admin'||l.unit===unit).map(l=>[
+      esc(l.time),pill(esc(l.unit),'pill-info'),`<b>${esc(l.action)}</b>`,esc(l.detail),esc(l.person)
+    ]));
+}
+function exportLogs(){download('操作歷程.csv',csv([['時間','單位','操作','內容','人員'],...db.logs.filter(l=>role==='admin'||l.unit===unit).map(l=>[l.time,l.unit,l.action,l.detail,l.person])]),'text/csv')}
+
+function unitsPage(){
+  return title('單位管理','建立單位與共用帳號（原型設定）')
+    +`<div class="toolbar">${btn('＋ 新增單位',"editUnit('')",'primary')}</div>`
+    +table(['單位','帳號','模式','操作'],Object.entries(db.units).map(([n,u])=>[
+      `<b>${esc(n)}</b>`,esc(u.account),pill(modeLabel(u.mode),'pill-info'),btn('編輯',`editUnit(${js(n)})`,'sm')
+    ]));
+}
+function editUnit(n){
+  let u=db.units[n];
+  modal(`<h2>${n?'編輯':'新增'}單位資料</h2>
+    ${field('單位名稱',inp('un',n))}
+    ${field('共用帳號',inp('uc',u?.account||''))}
+    <div class="dlg-actions">
+      ${btn('取消','closeD()','ghost')}
+      ${btn('儲存',`saveUnit(${js(n)})`,'primary')}
+    </div>`);
+}
+function saveUnit(n){
+  let name=$('un').value.trim(),account=$('uc').value.trim();
+  if(!name||!account||!n&&db.units[name]||n&&name!==n)return notify('請確認名稱，既有單位名稱原型不支援修改');
+  if(n)db.units[n].account=account;
+  else db.units[name]={mode:'all',groups:['全單位'],areas:['準備室'],beds:{},staff:[],items:[],devices:[],dist:{},account,heads:[]};
+  log('單位維護',name,'管理者');closeD();render();
+}
+
+function headsPage(){
+  return title('護理長與授權單位','原型可設定管理範圍，尚未實施伺服器權限')
+    +`<div class="toolbar">${btn('＋ 新增護理長',"editHead('')",'primary')}</div>`
+    +table(['帳號','姓名','管理單位','操作'],db.heads.map(h=>[
+      `<b>${esc(h.id)}</b>`,esc(h.name),h.units.map(u=>pill(esc(u),'pill-info')).join(' '),btn('編輯',`editHead(${js(h.id)})`,'sm')
+    ]));
+}
+function editHead(id){
+  let h=db.heads.find(x=>x.id===id)||{id:'',name:'',units:[]};
+  modal(`<h2>${id?'編輯':'新增'}護理長帳號</h2>
+    <div class="formgrid">
+      <div>${field('帳號',inp('hi',h.id))}</div>
+      <div>${field('姓名',inp('hn',h.name))}</div>
+    </div>
+    <label>可管理單位</label>
+    <div class="chk-grid">
+      ${Object.keys(db.units).map((u,n)=>`<label class="chk-chip"><input type="checkbox" id="hu${n}" ${h.units.includes(u)?'checked':''}><span>${esc(u)}</span></label>`).join('')}
+    </div>
+    <div class="dlg-actions">
+      ${btn('取消','closeD()','ghost')}
+      ${btn('儲存',`saveHead(${js(id)})`,'primary')}
+    </div>`);
+}
+function saveHead(id){
+  let code=$('hi').value.trim(),name=$('hn').value.trim(),units=Object.keys(db.units).filter((u,n)=>$('hu'+n).checked);
+  if(!code||!name||db.heads.some(h=>h.id===code&&h.id!==id))return notify('帳號或姓名有誤');
+  let h=db.heads.find(x=>x.id===id);
+  if(h)Object.assign(h,{id:code,name,units});else db.heads.push({id:code,name,units});
+  log('護理長權限設定',code+' '+units.join('、'),'管理者');closeD();render();
+}
+
+function dictionaryPage(){return title('全院物品字典','同一類物品只需維護一個共用名稱，各單位仍可使用自己的名稱。')+`<div class="toolbar">${btn('新增共用名稱',"editCatalog('')",'primary')}</div>`+table(['共用名稱','搜尋別名','操作'],db.catalog.map(c=>[esc(c.name),esc(c.aliases.join('、')),btn('編輯',`editCatalog(${js(c.id)})`,'sm')]))+`<h2 class="section">尚未對應的單位名稱</h2>`+table(['單位','名稱'],Object.entries(db.units).flatMap(([u,v])=>v.items.filter(i=>!catalogFor(i)).map(i=>[esc(u),esc(i.name)])))+((db.dictionary||[]).length?`<p class="muted">舊版字典：${esc(db.dictionary.join('、'))}</p>`:'')}
+
+function addDictionary(){
+  modal(`<h2>新增共用物品名稱</h2>
+    ${field('標準名稱',inp('dict'))}
+    <div class="dlg-actions">
+      ${btn('取消','closeD()','ghost')}
+      ${btn('儲存','saveDictionary()','primary')}
+    </div>`);
+}
+function saveDictionary(){
+  let n=$('dict').value.trim();if(!n)return;
+  if(!db.dictionary.includes(n))db.dictionary.push(n);
+  save();closeD();render();
+}
+
+const baseRowCard=rowCard;
+rowCard=function(k,r,i){
+  let html=baseRowCard(k,r,i);
+  if(!i?.strict)return html;
+  let verifiedCnt=(r.verified||[]).filter(id=>r.ids.includes(id)).length;
+  return html.replace(/<\/div>$/,'')
+    +`<div class="notice">
+        <div class="row between">
+          <b>逐台確認</b>
+          ${pill('已確認 '+verifiedCnt+' / '+r.q+' 台',verifiedCnt===r.q?'pill-ok':'pill-warn')}
+        </div>
+        <div class="chk-grid" style="margin-top:8px">
+          ${r.ids.map(id=>`<label class="chk-chip"><input type="checkbox" ${(r.verified||[]).includes(id)?'checked':''} onchange="verifyDevice(${js(k)},${js(id)},this.checked)"><span>${esc(id)}</span></label>`).join('')}
+        </div>
+      </div></div>`;
+};
+function verifyDevice(k,id,on){editRow(k,r=>{r.verified=on?[...new Set([...(r.verified||[]),id])]:(r.verified||[]).filter(x=>x!==id);r.ok=false})}
+const baseConfirm=confirmRow;
+confirmRow=function(k){
+  let r=S().rows[k],i=S().items.find(x=>x.id===r.item);
+  if(i.strict&&(r.verified||[]).filter(id=>r.ids.includes(id)).length!==r.q)return notify('請逐台勾選確認或掃描設備');
+  baseConfirm(k);
+};
+
+due=function(i){
+  if(!i.active||!i.shifts.includes(shift))return false;
+  let d=new Date();
+  return i.freq==='shift'
+    ||i.freq==='weekly'&&i.days.includes(String(d.getDay()))
+    ||i.freq==='monthly'&&d.getDate()===Math.min(Number(i.date),new Date(d.getFullYear(),d.getMonth()+1,0).getDate())
+    ||i.freq==='specific'&&i.specific===day();
+};
+
+let historyAb=false;
+function validateRows(s,rows){for(const r of rows){let i=s.items.find(x=>x.id===r.item);if(!i)continue;if(i.mode==='status'&&!r.statusChecked&&!r.ok){notify('請選擇 '+i.name+' 的功能狀態');return false}if(i.bed&&r.q>0&&(U().beds[r.loc]||[]).length&&!r.bed){notify('請選擇 '+i.name+' 的床號');return false}if(i.strict&&(r.ids.length!==r.q||(r.verified||[]).filter(id=>r.ids.includes(id)).length!==r.q)){notify('請逐台核對 '+i.name);return false}}return true}
+function finishAll(){let s=S();if(!validateRows(s,Object.values(s.rows)))return;Object.values(s.rows).forEach(r=>{r.ok=true;r.time=now()});s.roomsDone=['__all__'];save();render();review()}
+function scheduleFields(){let v=$('if').value;$('weekFields').hidden=v!=='weekly';$('monthFields').hidden=v!=='monthly';$('dateFields').hidden=v!=='specific'}
+function modeHelp(v){return ({group:'依組別呈現，例如急診室 A、B、C、D 組，各組由一位護理師負責。',area:'依區域及病室呈現，例如 12B 治療室、準備室、各病室。核對實際數量後送出，不必逐間完成。',all:'不分組，所有項目在同一張清單，例如 9A。核對後一次完成。',mixed:'先選組別，再依區域或病室點班。適合有分組又須巡房的單位。'})[v]||''}
+function showModeHelp(){$('modeHelp').textContent=modeHelp($('um').value)}
+function batchRooms(){modal(`<h2>批次設定病室／床號</h2><p class="muted">可直接從 Excel 貼上，每行一間病室。格式：病室,房型,床號（以空格分隔）。房型可填 單人房、多人房、公共區域。既有名稱更新，未有名稱新增，不刪除其他區域。</p>${field('批次資料',`<textarea id="batch" rows="9" placeholder="01房,單人房\n02房,多人房,021 022\n03房,多人房,031 032"></textarea>`)}<div class="mode-help">亦可用下方快速產生連續房號。</div><div class="formgrid"><div>${field('起始房號',inp('bs','1','number'))}</div><div>${field('結束房號',inp('be','9','number'))}</div><div>${field('房型',sel('bt',['單人房','多人房'],'多人房'))}</div><div>${field('每房床數（多人房）',inp('bn','2','number'))}</div></div>${btn('產生清單','generateRooms()','ghost')}<div class="dlg-actions">${btn('取消','closeD()','ghost')}${btn('儲存批次設定','saveBatchRooms()','primary')}</div>`)}
+function generateRooms(){let a=Number($('bs').value),b=Number($('be').value),n=Number($('bn').value),t=$('bt').value;if(!Number.isInteger(a)||!Number.isInteger(b)||a<1||b<a||b>99||t==='多人房'&&(!Number.isInteger(n)||n<2||n>9))return notify('請輸入有效房號及床數（2–9）');$('batch').value=Array.from({length:b-a+1},(_,j)=>{let r=String(a+j).padStart(2,'0');return r+'房,'+t+(t==='多人房'?','+Array.from({length:n},(_,k)=>r+(k+1)).join(' '):'')}).join('\n')}
+function saveBatchRooms(){let u=U(),types={...(u.roomTypes||{})},beds=clone(u.beds),areas=[...u.areas],seen=new Set(),lines=$('batch').value.trim().split(/\r?\n/).filter(x=>x.trim());if(!lines.length)return notify('請輸入病室資料');for(let line of lines){let [a,t,...rest]=line.split(/[,，\t]/).map(x=>x.trim()),type=({'單人房':'single','多人房':'multi','公共區域':'area'})[t];let b=rest.join(' ').split(/[\s、;；]+/).filter(Boolean);if(!a||a.includes('|')||!type||seen.has(a)||type==='multi'&&(b.length<2||new Set(b).size!==b.length)||type!=='multi'&&b.length)return notify('格式有誤：'+line);seen.add(a);if(!areas.includes(a))areas.push(a);types[a]=type;beds[a]=type==='multi'?b:[]}let all=Object.values(beds).flat();if(new Set(all).size!==all.length)return notify('床號重複，請修正後再儲存');u.roomTypes=types;u.beds=beds;u.areas=areas;for(let d of u.devices)if(d.state==='in'&&!(beds[d.loc]||[]).includes(d.bed))d.bed='';log('批次病室床號設定',[...seen].join('、'),'護理長');closeD();render();notify('已設定 '+seen.size+' 個區域')}
+function caseCard(c){let actions=c.status==='追蹤中'?`<div class="row case-actions">${btn('登記找到',`trackCase(${js(c.id)},'找到')`,'sm')}${btn('借出',`trackCase(${js(c.id)},'借出')`,'sm')}${btn('送修',`trackCase(${js(c.id)},'送修')`,'sm')}</div>`:'';return card(`<div class="row between"><b>${esc(c.name)}</b>${statusPill(c.status)}</div><p>${esc(c.detail)}</p><small>首次發現 ${esc(c.first)}${c.remaining>0?' · 尚待追蹤 '+c.remaining:''}</small>${actions}<details><summary>追蹤歷程（${c.history.length}）</summary>${c.history.map(h=>`<p><small>${esc(h.time)} · ${esc(h.person)}</small><br>${esc(h.text)}</p>`).join('')}</details>${role==='head'&&c.status!=='已結案'?`<div class="row" style="margin-top:8px">${btn('新增處理紀錄',`caseNote(${js(c.id)})`,'sm ghost')}${''}</div>`:''}`,c.status==='已結案'?'':c.status==='追蹤中'?'is-warn':'is-ok')}
+function trackCase(id,type){let c=db.cases.find(x=>x.id===id),i=I(c.item);if(!i||c.status!=='追蹤中')return notify('此案件已處理或項目不存在');verify(()=>modal(`<h2>${type==='找到'?'登記找到':type}｜${esc(c.name)}</h2>${field('數量',inp('tq',1,'number'))}${i.serial?field('設備編號',`<select id="td"><option value="">選擇設備</option>${U().devices.filter(d=>d.item===i.id&&d.state==='in').map(d=>`<option>${esc(d.id)}</option>`).join('')}</select>`):''}${field(type==='找到'?'找到位置':'去向',type==='找到'?sel('tl',U().areas,U().areas[0]):type==='借出'?`<input id="tl" list="targets" placeholder="借往單位"><datalist id="targets">${Object.keys(db.units).filter(x=>x!==unit).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:inp('tl','醫工室'))}${field('補充說明',`<textarea id="tn" placeholder="查找經過或故障原因"></textarea>`)}<div class="dlg-actions">${btn('取消','closeD()','ghost')}${btn('儲存',`saveTrack(${js(id)},${js(type)})`,'primary')}</div>`))}
+function saveTrack(id,type){let c=db.cases.find(x=>x.id===id),i=I(c.item),q=Number($('tq').value),loc=$('tl').value.trim(),note=$('tn').value.trim(),d=U().devices.find(d=>d.id===$('td')?.value);if(!Number.isInteger(q)||q<1||!loc||c.remaining>0&&q>c.remaining||i.serial&&(!d||q!==1||d.item!==i.id||d.state!=='in'))return notify('請確認數量、設備編號及去向');if(c.kind&&c.kind!=='短缺'&&type==='找到'&&!note)return notify('請說明異常如何排除');let dist=U().dist[i.id]||{};let old=d?.loc||i.area;if(type==='找到'){if(c.kind==='短缺'||!c.kind){dist[loc]=(dist[loc]||0)+q;if(d){d.loc=loc;d.bed='';}}}else{if(c.kind!=='短缺'&&dist[old]>=q)dist[old]-=q;if(d){d.state=type;d.loc=loc;d.bed=''}let m={id:uid(),unit,item:i.id,name:i.name,device:d?.id||'',qty:q,type,target:loc,from:old,time:now(),person:personName(actor),bilateral:$('tb')?.checked||false,received:false,note,closed:false,caseId:id};db.moves.unshift(m);syncIncoming(m);if(c.kind!=='短缺')syncMove(m,false)}U().dist[i.id]=dist;let remaining=c.remaining??q;c.remaining=Math.max(0,remaining-q);c.status=c.remaining?'追蹤中':'已結案';c.history.push({time:now(),person:personName(actor),text:type+' '+q+' · '+loc+(d?' · '+d.id:'')+(note?' · '+note:'')});log('異常追蹤：'+type,c.name+' → '+loc);closeD();render();notify(c.remaining?'已登記，仍有待追蹤數量':'已登記去向，異常已結案')}
+function moveTrail(id){let m=db.moves.find(x=>x.id===id);modal(`<h2>追蹤歷程｜${esc(m.name)}</h2>${card(`<b>${esc(m.type)} ${m.qty}</b><p>來源：${esc(m.unit)} · 去向：${esc(m.target)}</p><small>${esc(m.time)} · ${esc(m.person)}</small><p>${esc(m.note||'')}</p>${m.borrowLoc?`<p>借入設備最近位置：${esc(m.borrowLoc)}</p><small>${esc(m.borrowConfirmed||'')}</small>`:''}`)}${m.closed?card(`<b>已收回</b><p>${esc(m.returnLoc||'')}</p><small>${esc(m.returnTime||'')} · ${esc(m.returnPerson||'')}</small>`):''}<div class="dlg-actions">${btn('關閉','closeD()','primary')}</div>`)}
+function normName(x){return String(x||'').toLowerCase().replace(/\s+/g,'').trim()}
+function catalogFor(i){return db.catalog.find(c=>c.id===i.catalogId)||db.catalog.find(c=>[c.name,...c.aliases].some(n=>normName(n)===normName(i.name)))}
+function editCatalog(id){let c=db.catalog.find(x=>x.id===id)||{name:'',aliases:[]};modal(`<h2>${id?'編輯':'新增'}共用名稱</h2>${field('共用名稱',inp('catname',c.name))}${field('搜尋別名（每行一個）',`<textarea id="aliases" rows="5">${esc(c.aliases.join('\n'))}</textarea>`)}<p class="muted">只有確認為同類物品才建立對照；不同規格不一定可互換。</p><div class="dlg-actions">${btn('取消','closeD()','ghost')}${btn('儲存',`saveCatalog(${js(id)})`,'primary')}</div>`)}
+function saveCatalog(id){let name=$('catname').value.trim(),aliases=[...new Set($('aliases').value.split('\n').map(x=>x.trim()).filter(Boolean))].filter(x=>normName(x)!==normName(name));let keys=[name,...aliases].map(normName);if(!name||new Set(keys).size!==keys.length||db.catalog.some(c=>c.id!==id&&[c.name,...c.aliases].some(x=>keys.includes(normName(x)))))return notify('共用名稱或別名重複');let c=db.catalog.find(x=>x.id===id);if(c)Object.assign(c,{name,aliases});else db.catalog.push({id:uid(),name,aliases});log('共用名稱維護',name,'管理者');closeD();render()}
+let networkOnly=false;
+function networkPage(){return title('全院儀器查詢','依共用名稱、別名或單位名稱搜尋；顯示最近核對，不代表可直接借用。')+`<div class="search-box"><input id="networkQuery" placeholder="例如 SM pump、智慧輸液幫浦" value="${esc(filter)}" oninput="filter=this.value;refreshNetwork()"></div><label class="chk-chip" style="margin-bottom:12px"><input type="checkbox" ${networkOnly?'checked':''} onchange="networkOnly=this.checked;refreshNetwork()">只顯示有確認在公共區域的物品</label><div id="networkResults">${networkResults()}</div>`}
+function refreshNetwork(){$('networkResults').innerHTML=networkResults()}
+function networkResults(){let q=normName(filter);if(!q)return card('<p class="muted">輸入儀器名稱即可查詢各單位。公共區域有設備不代表目前空閒，借用前仍需確認。</p>');let hits=[];let matchedCats=db.catalog.filter(c=>[c.name,...c.aliases].some(x=>normName(x).includes(q)));for(let [un,u] of Object.entries(db.units))for(let i of u.items.filter(x=>x.active&&x.mode!=='status')){let c=catalogFor(i);if(!normName(i.name).includes(q)&&!matchedCats.some(x=>x.id===c?.id))continue;let ss=Object.values(db.sessions).filter(s=>s.unit===un&&s.status==='已完成'&&s.result?.some(r=>r.i.id===i.id)).sort((a,b)=>(b.end||'').localeCompare(a.end||''));let last=ss[0];let pub=Object.entries(u.dist[i.id]||{}).filter(([l])=>(u.roomTypes?.[l]||((u.beds[l]||[]).length?'multi':l.endsWith('房')?'single':'area'))==='area');let changed=last&&db.moves.some(m=>m.unit===un&&m.item===i.id&&(m.time>=last.end||(m.returnTime||'')>=last.end));let tracked=last&&db.cases.some(c=>c.unit===un&&c.item===i.id&&c.history.some(h=>h.time>=last.end&&/^(找到|借出|送修) /.test(h.text)));let scanned=last&&db.logs.some(l=>l.unit===un&&l.time>=last.end&&l.action==='掃描位置確認'&&u.devices.some(d=>d.item===i.id&&l.detail.startsWith(d.id+' ')));let reliable=last&&!changed&&!tracked&&!scanned;let count=reliable?Object.values(last.rows).filter(r=>r.item===i.id&&r.ok&&pub.some(([l])=>l===r.loc)).reduce((n,r)=>n+r.q,0):null;if(networkOnly&&!(count>0))continue;hits.push({un,i,c,last,count,publicRows:reliable?Object.values(last.rows).filter(r=>r.item===i.id&&r.ok&&r.q>0&&pub.some(([l])=>l===r.loc)):[]})}if(!hits.length)return card('<p class="muted">沒有符合的物品或已確認的公共區域紀錄。</p>');return '<div class="card-grid">'+hits.sort((a,b)=>(b.count??-1)-(a.count??-1)).map(h=>card(`<div class="row between"><h3>${esc(h.un)}｜${esc(h.i.name)}</h3>${h.count===null?pill('尚待核對','pill-warn'):pill('公共區域 '+h.count+' '+esc(h.i.unit),h.count?'pill-ok':'')}</div>${h.c?`<small>共用名稱：${esc(h.c.name)}</small>`:''}<p>應有 ${h.i.qty} ${esc(h.i.unit)}</p>${h.publicRows.map(r=>`<p>${esc(r.loc)}：${r.q} ${esc(h.i.unit)}</p>`).join('')}<small>${h.last?'最近完成點班：'+esc(h.last.end):'尚無完成的點班紀錄'}</small>${h.count===null?'<p class="muted">未確認或點班後有異動，不能判定公共區域數量。</p>':''}`)).join('')+'</div>'}
+function navIcon(p){let paths={home:'M3 10l9-7 9 7v11h-6v-7H9v7H3z',count:'M9 4H5v17h14V4h-4 M9 2h6v5H9z M8 13l3 3 5-6',search:'M21 21l-5-5 M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14',network:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M3 12h18 M12 3c-5 5-5 13 0 18 M12 3c5 5 5 13 0 18',move:'M3 7h17m-4-4 4 4-4 4 M21 17H4m4-4-4 4 4 4',history:'M3 12a9 9 0 1 0 2-6 M3 3v6h6 M12 7v5l4 2',cases:'M12 3l10 18H2z M12 9v5m0 3v1',items:'M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10',settings:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2',staff:'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M4 21v-3a8 8 0 0 1 16 0v3',logs:'M5 3h14v18H5z M8 8h8M8 12h8M8 16h6',units:'M3 21V5h18v16 M9 21v-5h6v5 M8 9h2m4 0h2',heads:'M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6z M8 12l3 3 5-6',dictionary:'M4 4h7v16H4z M13 4h7v16h-7z M7 8h1m8 0h1'};return `<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[p]||paths.items}"/></svg>`}
+
+// V1.4 shared workflows. Incoming loans are linked to the lender's single movement record,
+// and are never added to the borrowing unit's own item distribution.
+let countQuery='', moveFilter='全部', trailFilter='全部', moveQuery='', caseQuery='', netCat='';
+const reasonSeed=()=>[
+ ['short','missing','尚未找到，持續追蹤','none'],['short','lend','借至其他單位','lend'],['short','repair','送修中','repair'],['short','other-short','其他','text'],
+ ['extra','incoming','其他單位借入','incoming'],['extra','new','新增設備尚未建檔','none'],['extra','unknown','原因不明，持續追蹤','none'],['extra','other-extra','其他','text'],
+ ['status','unchecked','尚未核對，持續追蹤','none'],['status','power','無法開機','none'],['status','fault','設備故障','none'],['status','parts','配件缺少','none'],['status','other-status','其他','text']
+].map(([kind,id,name,action])=>({kind,id,name,action,active:true}));
+function init14(){
+  db.reasons??=reasonSeed();
+  for(const c of [{id:'cat_air',name:'氣墊床',aliases:['氣墊床(12B)','Air mattress']},{id:'cat_ekg',name:'EKG Monitor',aliases:['EKG monitor (2大2小)','心電圖監視器']}])if(!db.catalog.some(x=>x.id===c.id||normName(x.name)===normName(c.name)))db.catalog.push(c);
+  if(!db.reasons.some(r=>r.id==='unchecked'))db.reasons.push({id:'unchecked',kind:'status',name:'尚未核對，持續追蹤',action:'none',active:true});
+  for(const c of db.catalog)if(c.open===undefined)c.open=['cat_pump','cat_air','cat_ekg'].includes(c.id)||['氣墊床','ekgmonitor'].includes(normName(c.name));
+  for(const c of db.cases)if(c.status==='已找到待結案'){c.status='已結案';c.history.push({time:now(),person:'系統',text:'依 V1.4 規則，已確認去向之案件自動結案'});}
+  // Migrate duplicates without dropping histories.
+  let seen=new Map();for(const c of db.cases.filter(c=>c.status!=='已結案')){let k=c.unit+'|'+c.item;if(seen.has(k)){let a=seen.get(k);a.history.push(...c.history);a.history.sort((x,y)=>x.time.localeCompare(y.time));c.status='已結案';c.history.push({time:now(),person:'系統',text:'併入目前追蹤案件 '+a.id});}else seen.set(k,c);}
+}
+function countMatch(s,r){let q=normName(countQuery),i=s.items.find(x=>x.id===r.item);return !q||[i?.name,r.loc,...(r.ids||[])].some(x=>normName(x).includes(q));}
+function changeCountQuery(v){countQuery=v;render();let el=$('countQuery');if(el){el.focus();el.setSelectionRange(v.length,v.length)}}
+const oldFinishArea=finishArea;
+finishArea=function(){if(countQuery.trim())return notify('請先清除搜尋，核對本區完整清單後再完成');oldFinishArea()};
+function finishVisible(){let s=S(),rows=Object.values(s.rows).filter(r=>countMatch(s,r));if(!rows.length)return notify('目前沒有符合的物品');if(!validateRows(s,rows))return;for(let r of rows){r.ok=true;r.time=now()}save();render();notify('目前清單已核對')}
+const oldFinishAll=finishAll;
+finishAll=function(){if(countQuery.trim())return notify('請先清除搜尋，確認完整清單後再送出');oldFinishAll()};
+function targetSelect(id,except=unit){return `<select id="${id}"><option value="">請選擇單位</option>${Object.keys(db.units).filter(x=>x!==except).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select>`}
+const oldAddRoom=addRoom;
+addRoom=function(){oldAddRoom();let dlg=$('dlg');let h=dlg.querySelector('h2');h.insertAdjacentHTML('afterend',`<div class="toolbar" style="margin-top:10px">${btn('選擇物品','addRoom()','primary')}${btn('掃描 QR Code',`scanRoom(${js(area)})`,'ghost')}</div>`);$('al').value=area;$('al').disabled=true;};
+const oldScanRoom=scanRoom;
+scanRoom=function(loc=area){oldScanRoom(loc);if(view==='area'&&['area','mixed'].includes(U().mode))$('dlg').querySelector('h2').insertAdjacentHTML('afterend',`<div class="toolbar">${btn('選擇物品','addRoom()','ghost')}${btn('掃描 QR Code',`scanRoom(${js(loc)})`,'primary')}</div>`);};
+function incomingMoves(un=unit){return db.moves.filter(m=>m.type==='借出'&&!m.closed&&m.target===un&&m.unit!==un)}
+function matchingItem(un,i){let u=db.units[un],cat=catalogFor(i);if(!u)return null;let matches=u.items.filter(x=>x.active&&x.mode!=='status'&&((cat&&catalogFor(x)?.id===cat.id)||normName(x.name)===normName(i.name)));return matches.length===1?matches[0]:null}
+function loanMatches(m,i){let source=db.units[m.unit]?.items.find(x=>x.id===m.item);return m.targetItem===i.id||source&&((catalogFor(source)&&catalogFor(source)?.id===catalogFor(i)?.id)||normName(source.name)===normName(i.name))||normName(m.name)===normName(i.name)}
+function loanLabel(m){return m.targetItem&&I(m.targetItem)?.name||m.name}
+function incomingPanel(s,l){let q=normName(countQuery),loans=incomingMoves().filter(m=>(!['group','mixed'].includes(U().mode)||s.items.some(i=>loanMatches(m,i)))&&(!l||!m.borrowLoc||m.borrowLoc===l)&&(!q||[loanLabel(m),m.device,m.unit].some(x=>normName(x).includes(q))));if(!loans.length)return '';return `<h2 class="section">其他單位借入（不計入本單位應有）</h2>`+loans.map(m=>card(`<div class="row between"><b>${esc(loanLabel(m))}</b>${pill('借入 '+m.qty,'pill-info')}</div><small>來源：${esc(m.unit)}${m.device?' · '+esc(m.device):''}</small><p>所在位置：${esc(m.borrowLoc||'尚未登記')}</p><div class="row">${btn('登記位置',`loanLocation(${js(m.id)},${js(l||m.borrowLoc||U().areas[0])})`,'sm')}${btn('追蹤歷程',`moveTrail(${js(m.id)})`,'sm ghost')}</div>`, 'count-loan')).join('')}
+function loanLocation(id,l){let m=db.moves.find(x=>x.id===id);modal(`<h2>借入設備位置</h2><p>${esc(m.name)} · ${esc(m.unit)} · ${m.qty}</p>${field('位置',sel('loanLoc',U().areas,l))}<div class="dlg-actions">${btn('取消','closeD()','ghost')}${btn('確認',`saveLoanLoc(${js(id)})`,'primary')}</div>`)}
+function saveLoanLoc(id){let m=db.moves.find(x=>x.id===id);m.borrowLoc=$('loanLoc').value;m.borrowConfirmed=now();log('借入設備位置',m.name+' · '+m.borrowLoc);closeD();render();notify('已登記借入設備位置')}
+function syncIncoming(m){if(m.type!=='借出')return;let dest=db.units[m.target];if(dest&&!m.targetItem){let source=db.units[m.unit]?.items.find(x=>x.id===m.item);if(source)m.targetItem=matchingItem(m.target,source)?.id||'';}/* Keep the last borrowing location for history even after return. */}
+// Recognize foreign identifiers and link the same loan instead of adding to owned counts.
+function manualDevice(loc){oldScanRoom(loc);let camera=$('dlg').querySelector('button[onclick*=scanInto]');if(camera)camera.remove();}
+const oldScanRoomSave=scanRoomSave;
+scanRoomSave=function(){let code=$('sc').value.trim(),l=$('sl').value;let found=Object.entries(db.units).map(([un,u])=>({un,d:u.devices.find(d=>d.id===code||d.qr===code)})).find(x=>x.d);if(!found||found.un===unit)return oldScanRoomSave();let m=incomingMoves().find(m=>m.unit===found.un&&m.device===found.d.id);if(m){m.borrowLoc=l;m.borrowConfirmed=now();log('借入設備掃描',m.device+' · '+l);closeD();render();return notify('已辨識其他單位借入設備，不計入自有數量');}if(found.d.state!=='in')return notify('此設備已登記其他去向，請確認');let i=db.units[found.un].items.find(x=>x.id===found.d.item);if(!i)return notify('來源設備資料不完整');modal(`<h2>辨識為其他單位設備</h2><p>${esc(found.un)} · ${esc(i.name)} · ${esc(found.d.id)}</p><p class="muted">確認為借入設備後，會建立一筆共用借出／借入紀錄，不增加本單位應有數量。</p><div class="dlg-actions">${btn('取消','closeD()','ghost')}${btn('登記借入',`scanIncoming(${js(found.un)},${js(found.d.id)},${js(l)})`,'primary')}</div>`)};
+function scanIncoming(src,device,l){let u=db.units[src],d=u.devices.find(x=>x.id===device),i=u.items.find(x=>x.id===d.item);if(d.state!=='in')return notify('設備狀態已變更');let local=matchingItem(unit,i);let m=makeReported(src,i,local,1,l,d);log('借入補登',m.name+' ← '+src);closeD();render();notify('已登記借入設備')}
+function invalidateOwner(un,item){for(let s of Object.values(db.sessions).filter(s=>s.unit===un&&s.status!=='已完成'))for(let r of Object.values(s.rows).filter(r=>r.item===item)){r.ok=false;s.roomsDone=s.roomsDone.filter(a=>a!==r.loc)}}
+function makeReported(src,sourceItem,local,q,l,d){let u=db.units[src];let name=sourceItem?.name||local?.name||'未對應物品',item=sourceItem?.id||'';let dist=u?.dist[item]||{},loc=d?.loc||'';if(!loc){let candidates=Object.entries(dist).filter(([a,n])=>n>=q);if(candidates.length===1)loc=candidates[0][0]}
+ // If there is no unambiguous origin, leave distribution unchanged and flag for reconciliation.
+ let debited=!!(loc&&dist[loc]>=q);if(debited)dist[loc]-=q;if(d){d.state='借出';d.loc=unit;d.bed=''}if(item)invalidateOwner(src,item);
+ let m={id:uid(),unit:src,item,name,device:d?.id||'',qty:q,type:'借出',target:unit,from:loc,time:now(),person:personName(actor),note:'借入方補登（'+unit+'）'+(!loc?'；來源位置待核對':''),closed:false,reported:true,reportedUnknown:!debited,targetItem:local?.id||'',borrowLoc:l,borrowConfirmed:now()};db.moves.unshift(m);return m;
+}
+// Confirmed owned quantity only; a skipped area is not counted as observed.
+results=function(s){return s.items.map(i=>{let rs=Object.values(s.rows).filter(r=>r.item===i.id),checked=rs.filter(r=>r.ok),q=checked.reduce((a,r)=>a+r.q,0),out=external(i),diff=q+out-i.qty;let pending=i.mode==='status'?!checked.length:i.consume&&!checked.length;return {i,q,out,diff,pending,ab:pending|| (i.mode==='status'?checked.some(r=>r.status==='異常'):!i.consume&&diff!==0)}})};
+function reasonKind(r){return r.i.mode==='status'||r.pending?'status':r.diff<0?'short':'extra'}
+function resultLabel(r){return r.pending?'尚未核對':r.i.mode==='status'?(r.ab?'功能異常':'正常'):r.i.consume?'實際庫存 '+r.q:r.diff<0?'短缺 '+(-r.diff):r.diff>0?'多出 '+r.diff:'數量相符'}
+function reasonSelect(r){let k=reasonKind(r),choices=db.reasons.filter(x=>x.kind===k&&x.active);return `<label>異常原因</label><select class="reason-select" id="why_${esc(r.i.id)}" onchange="reasonFields(${js(r.i.id)})"><option value="">請選擇原因</option>${choices.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select><div id="reason_${esc(r.i.id)}"></div>`}
+function reviewCard(r,withReason=false){return card(`<div class="row between"><b>${esc(r.i.name)}</b>${pill(resultLabel(r),r.ab?'pill-bad':'pill-ok')}</div><p class="muted">應有 ${r.i.qty} ${esc(r.i.unit)} · 已核對 ${r.q} · 借出／送修 ${r.out}</p>${withReason?reasonSelect(r):''}`,r.ab?'is-bad':'')}
+review=function(){let s=S();if(!s||s.status==='已完成')return;let rr=results(s),bad=rr.filter(r=>r.ab),normal=rr.filter(r=>!r.ab),pending=Object.values(s.rows).filter(r=>!r.ok);modal(`<h2>本班點班核對</h2><p class="muted">只計入已核對區域／清單的數量。${pending.length?'尚有 '+pending.length+' 筆位置未確認，可返回點班；若已查找仍有差異，可填原因送出。':''}</p>${bad.length?`<h3>異常項目（${bad.length}）</h3>`+bad.map(r=>reviewCard(r,true)).join(''):'<p class="ok">本班數量相符。</p>'}<details class="review-normal"><summary>數量相符／已記錄（${normal.length} 項）</summary>${normal.map(r=>reviewCard(r)).join('')||'<p class="muted">無</p>'}</details><div class="dlg-actions">${btn('返回點班','closeD()','ghost')}${btn('確認送出','submitCount()','primary')}</div>`)};
+function reasonFields(id){let r=results(S()).find(x=>x.i.id===id),a=db.reasons.find(x=>x.id===$('why_'+id).value),el=$('reason_'+id);if(!a){el.innerHTML='';return}let act=a.action,qty=Math.abs(r.diff),locations=Object.values(S().rows).filter(x=>x.item===id&&x.ok&&x.q>=qty).map(x=>x.loc);el.innerHTML=act==='text'?field('其他說明',`<textarea id="text_${esc(id)}" placeholder="請輸入原因"></textarea>`):act==='lend'||act==='repair'?`${field(act==='lend'?'借往單位':'送修去向',act==='lend'?targetSelect('dest_'+id):inp('dest_'+id,'醫工室'))}${field('數量',inp('amount_'+id,qty,'number'))}${r.i.serial?field('設備編號（多台以逗號分隔）',inp('ids_'+id)):''}<small>將同步登記已確認的去向，剩餘數量繼續追蹤。</small>`:act==='incoming'?`${field('借入來源',targetSelect('dest_'+id))}${field('借入數量',inp('amount_'+id,qty,'number'))}${field('目前位置',`<select id="loc_${esc(id)}"><option value="">請選擇位置</option>${[...new Set(Object.values(S().rows).filter(x=>x.item===id&&x.ok&&x.q>0).map(x=>x.loc))].map(l=>`<option>${esc(l)}</option>`).join('')}</select>`)}${field('來源設備編號（如有編號，逗號分隔）',inp('incomingids_'+id))}<small>若已有借出紀錄將優先對應；不增加自有數量。</small>`:'';}
+function createShortMove(r,plan){let i=r.i,ids=plan.ids||[],qs=ids.length?ids.map(id=>({id,q:1})):[{id:'',q:plan.qty}];for(let v of qs){let d=U().devices.find(x=>x.id===v.id);let m={id:uid(),unit,item:i.id,name:i.name,device:v.id,qty:v.q,type:plan.a.action==='lend'?'借出':'送修',target:plan.dest,from:d?.loc||i.area,time:now(),person:S().name,note:'點班確認去向',closed:false};if(d){d.state=m.type;d.loc=m.target;d.bed=''}db.moves.unshift(m);syncIncoming(m)}}
+submitCount=function(){let s=S();if(!s||s.status==='已完成')return;let rr=results(s),plans=[];let fail=(r,t)=>{notify(r.i.name+'：'+t);$('why_'+r.i.id)?.focus()};
+ for(let r of rr.filter(x=>x.ab)){let id=r.i.id,a=db.reasons.find(x=>x.id===$('why_'+id)?.value&&x.active&&x.kind===reasonKind(r));if(!a)return fail(r,'請選擇異常原因');let p={r,a,reason:a.name};if(a.action==='text'){let t=$('text_'+id)?.value.trim();if(!t)return fail(r,'請輸入其他說明');p.reason+='：'+t}
+ if(['lend','repair','incoming'].includes(a.action)){p.dest=$('dest_'+id)?.value.trim();p.qty=Number($('amount_'+id)?.value);if(!p.dest||!Number.isInteger(p.qty)||p.qty<1||p.qty>Math.abs(r.diff))return fail(r,'請確認去向及數量');p.reason+=' · '+p.dest+' · '+p.qty;
+ if(a.action==='incoming'){p.loc=$('loc_'+id)?.value;p.row=Object.values(s.rows).find(x=>x.item===id&&x.loc===p.loc&&x.ok);if(!p.row||p.row.q<p.qty)return fail(r,'請選擇有足夠數量的位置');if(r.i.serial&&r.i.strict)return fail(r,'逐台管理設備請使用 QR 或個別借入辨識，勿直接扣減自有編號');p.source=matchingItem(p.dest,r.i);p.known=incomingMoves().filter(m=>m.unit===p.dest&&loanMatches(m,r.i));let remaining=p.qty; p.alloc=[];for(let m of p.known){let used=plans.flatMap(x=>x.alloc||[]).filter(x=>x.m.id===m.id).reduce((n,x)=>n+x.take,0),take=Math.min(remaining,Math.max(0,m.qty-used));if(take){p.alloc.push({m,take});remaining-=take}if(!remaining)break}p.newQty=remaining;p.inIds=($('incomingids_'+id)?.value||'').split(/[,，\s]+/).filter(Boolean);if(p.newQty&&p.source?.serial){if(p.inIds.length!==p.newQty||new Set(p.inIds).size!==p.inIds.length||p.inIds.some(code=>!db.units[p.dest].devices.some(d=>d.id===code&&d.item===p.source.id&&d.state==='in')))return fail(r,'請輸入尚未借出的來源設備編號（或先使用 QR 辨識）');}else if(p.newQty&&p.inIds.length)return fail(r,'來源未啟用個別編號，請先核對設備資料');if(p.source&&p.newQty>Math.max(0,p.source.qty-db.moves.filter(m=>m.unit===p.dest&&m.item===p.source.id&&!m.closed).reduce((n,m)=>n+m.qty,0)))return fail(r,'借入數量超過來源單位尚未登記借出／送修的應有數量，請先核對');}
+ else if(r.i.serial){p.ids=($('ids_'+id)?.value||'').split(/[,，\s]+/).filter(Boolean);if(p.ids.length!==p.qty||new Set(p.ids).size!==p.ids.length||p.ids.some(code=>!U().devices.some(d=>d.id===code&&d.item===id&&d.state==='in')||Object.values(s.rows).some(x=>x.ok&&x.ids.includes(code))))return fail(r,'請輸入尚未在本班確認的有效設備編號');}}
+ plans.push(p);}
+ // Apply all validated actions only after the entire form passes validation.
+ for(let p of plans){if(p.a.action==='incoming'){p.row.q-=p.qty;for(let {m,take} of p.alloc){m.borrowLoc=p.loc;m.borrowConfirmed=now();m.targetItem=p.r.i.id;}if(p.newQty){if(p.inIds.length)for(let code of p.inIds)makeReported(p.dest,p.source,p.r.i,1,p.loc,db.units[p.dest].devices.find(d=>d.id===code));else makeReported(p.dest,p.source,p.r.i,p.newQty,p.loc);}}else if(['lend','repair'].includes(p.a.action))createShortMove(p.r,p);}
+ rr=results(s);
+ for(let r of rr){let plan=plans.find(x=>x.r.i.id===r.i.id),existing=db.cases.find(c=>c.unit===unit&&c.item===r.i.id&&c.status!=='已結案');r.reason=plan?.reason||'';
+ if(r.ab){if(!existing){existing={id:uid(),unit,item:r.i.id,name:r.i.name,first:now(),status:'追蹤中',history:[]};db.cases.unshift(existing)}existing.status='追蹤中';existing.detail=r.reason||'尚未核對';existing.remaining=r.i.mode==='status'||r.pending?1:Math.abs(r.diff);existing.kind=r.i.mode==='status'||r.pending?'功能異常':r.diff<0?'短缺':'多出';existing.history.push({time:now(),person:s.name,text:existing.detail+'（'+resultLabel(r)+'）'});}
+ else if(existing||plan){if(!existing){existing={id:uid(),unit,item:r.i.id,name:r.i.name,first:now(),status:'已結案',history:[]};db.cases.unshift(existing)}existing.status='已結案';existing.remaining=0;existing.history.push({time:now(),person:s.name,text:(plan?.reason?plan.reason+'；':'')+'本班核對數量相符／異常已處理'});}
+ if(r.i.mode!=='status'){U().dist[r.i.id]={};for(let row of Object.values(s.rows).filter(x=>x.item===r.i.id&&x.ok)){U().dist[r.i.id][row.loc]=(U().dist[r.i.id][row.loc]||0)+row.q;for(let id of row.ids.slice(0,row.q)){let d=U().devices.find(x=>x.id===id);if(d&&d.state==='in'&&(!r.i.strict||(row.verified||[]).includes(id))){d.loc=row.loc;d.bed=row.bed}}}}}
+ s.result=rr;s.end=now();s.status='已完成';log('完成點班',s.group,s.owner);closeD();go('home');notify('點班完成，差異與去向已記錄');};
+// Shared history and movement screens.
+function movementList(){return db.moves.filter(m=>m.type!=='位置異動'&&(m.unit===unit||m.type==='借出'&&m.target===unit))}
+function movementType(m){return m.type==='借出'&&m.target===unit&&m.unit!==unit?'借入':m.type}
+function movementFilter(m,f,q=''){return (f==='全部'||f===movementType(m)||f==='借還'&&['借出','借入'].includes(movementType(m)))&&(!q||[m.name,m.device,m.unit,m.target,m.note].some(x=>normName(x).includes(normName(q))))}
+function filterButtons(values,variable,current){return `<div class="toolbar">${values.map(v=>btn(v,`${variable}=${js(v)};render()`,v===current?'primary':'ghost')).join('')}</div>`}
+function moveRows(ms){return table(['時間','物品','類型','數量','去向／來源','人員','狀態','操作'],ms.map(m=>[esc(m.time),`<b>${esc(m.name)}</b> ${esc(m.device)}`,pill(movementType(m),'pill-info'),m.qty,esc(movementType(m)==='借入'?m.unit:m.target),esc(m.person),statusPill(m.closed?'完成':'追蹤中'),btn('追蹤歷程',`moveTrail(${js(m.id)})`,'sm')]))}
+function refreshMove(){let el=$('moveRecords');if(el)el.innerHTML=moveRows(movementList().filter(m=>movementFilter(m,moveFilter,moveQuery)))}
+movePage=function(){let ms=movementList(),open=ms.filter(m=>!m.closed),visible=open.filter(m=>movementFilter(m,moveFilter,moveQuery));return title('借還／維修','借出、借入、歸還及送修紀錄')+`<div class="grid cols-2">${['借出','送修'].map(t=>btn('＋ '+t,`beginMove(${js(t)})`,'primary')).join('')}</div><h2 class="section">待收回／待歸還設備</h2>${open.length?`<div class="card-grid">${open.map(m=>{let incoming=movementType(m)==='借入';return card(`<div class="row between"><b>${esc(m.name)} ${esc(m.device)}</b>${pill(movementType(m),'pill-warn')}</div><p>${incoming?'來源':'去向'}：${esc(incoming?m.unit:m.target)} · ${m.qty}</p><small>${esc(m.time)} · ${esc(m.person)}</small>${m.reported?'<p class="muted">借入方補登；來源資料可由借出單位核對。</p>':''}${!incoming&&!m.item?'<p class="muted">尚未對應來源物品，請先對應再辦理收回。</p>':''}<div class="row" style="margin-top:8px">${!incoming?(m.item?btn(m.type==='借出'?'辦理歸還':'修復收回',`closeMove(${js(m.id)})`,'sm'):btn('對應來源物品',`linkSource(${js(m.id)})`,'sm')):''}${btn('追蹤歷程',`moveTrail(${js(m.id)})`,'sm ghost')}</div>`, 'is-warn')}).join('')}</div>`:card('<p class="muted">目前沒有未收回設備</p>')}<h2 class="section">異動紀錄</h2>${filterButtons(['全部','借出','借入','送修'],'moveFilter',moveFilter)}<div class="search-box"><input value="${esc(moveQuery)}" placeholder="搜尋物品或設備編號" oninput="moveQuery=this.value;refreshMove()"></div><div id="moveRecords">${moveRows(ms.filter(m=>movementFilter(m,moveFilter,moveQuery)))}</div>`};
+function linkSource(id){let m=db.moves.find(x=>x.id===id);modal(`<h2>對應來源物品</h2><p>${esc(m.name)} · 借往 ${esc(m.target)} · ${m.qty}</p>${field('本單位物品',`<select id="sourceItem"><option value="">請選擇</option>${U().items.filter(i=>i.active&&!i.serial&&i.mode!=='status').map(i=>`<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('')}</select>`)}<p class="muted">不自行推定設備編號或原位置；對應後請於下一次點班核對。</p><div class="dlg-actions">${btn('取消','closeD()','ghost')}${btn('確認',`saveLinkSource(${js(id)})`,'primary')}</div>`)}
+function saveLinkSource(id){let m=db.moves.find(x=>x.id===id),i=I($('sourceItem').value);if(!i)return notify('請選擇來源物品');if(m.qty>Math.max(0,i.qty-external(i)))return notify('來源數量不足，請核對');m.item=i.id;m.name=i.name;m.reportedUnknown=true;invalidateOwner(unit,i.id);log('借入補登來源對應',m.name+' → '+m.target);closeD();render()}
+function caseHistory(q){let list=db.cases.filter(c=>c.unit===unit&&c.status==='已結案'&&(!q||[c.name,c.detail,...c.history.map(h=>h.text)].some(x=>normName(x).includes(normName(q)))));return list.length?`<div class="card-grid">${list.map(c=>caseCard(c)).join('')}</div>`:card('<p class="muted">沒有符合的歷史紀錄</p>')}
+function refreshCases(){$('caseHistory').innerHTML=caseHistory(caseQuery)}
+caseCard=function(c){let open=c.status!=='已結案';return card(`<div class="row between"><b>${esc(c.name)}</b>${pill(open?(c.kind||'異常')+(c.remaining?' '+c.remaining:''):'已處理',open?'pill-warn':'')}</div><p>${esc(c.detail||'')}</p><small>首次發現 ${esc(c.first)}</small>${open?`<div class="row case-actions">${btn('登記找到',`trackCase(${js(c.id)},'找到')`,'sm')}${c.kind==='短缺'||!c.kind?btn('借出',`trackCase(${js(c.id)},'借出')`,'sm')+btn('送修',`trackCase(${js(c.id)},'送修')`,'sm'):''}</div>`:''}<details><summary>追蹤歷程（${c.history.length}）</summary>${c.history.map(h=>`<p><small>${esc(h.time)} · ${esc(h.person)}</small><br>${esc(h.text)}</p>`).join('')}</details>${open&&role!=='nurse'?`<div class="row" style="margin-top:8px">${btn('新增處理紀錄',`caseNote(${js(c.id)})`,'sm ghost')}</div>`:''}`,open?'is-warn':'')};
+casesList=function(){let list=db.cases.filter(c=>c.unit===unit&&c.status!=='已結案');return list.length?`<div class="card-grid">${list.map(c=>caseCard(c)).join('')}</div>`:card('<p class="muted">目前無待追蹤異常</p>')};
+casesPage=function(){return title('異常追蹤','只保留目前未處理完成的案件，已處理的資料自動移至歷史。')+casesList()+`<h2 class="section">歷史查詢</h2><div class="search-box"><input value="${esc(caseQuery)}" placeholder="輸入物品名稱或設備編號" oninput="caseQuery=this.value;refreshCases()"></div><div id="caseHistory">${caseHistory(caseQuery)}</div>`};
+// Restrict follow-up quantities; close immediately once the remaining difference is zero.
+const oldSaveTrack=saveTrack;
+saveTrack=function(id,type){let c=db.cases.find(x=>x.id===id);if(!c||c.status==='已結案')return notify('此案件已處理');if(c.kind!=='短缺'&&c.kind&&type!=='找到')return notify('此類異常請先排除並登記處理結果');if(type==='借出'&&!Object.keys(db.units).filter(x=>x!==unit).includes($('tl').value.trim()))return notify('請選擇有效借往單位');let code=$('td')?.value,old=c.remaining;if(code&&(c.resolvedDevices||[]).includes(code))return notify('此設備已於本案件登記，不重複計算');oldSaveTrack(id,type);if(code&&c.remaining!==old){c.resolvedDevices=[...(c.resolvedDevices||[]),code];save()}};
+const oldTrack=trackCase;
+trackCase=function(id,type){oldTrack(id,type);let cb=window.empCallback;if(type==='借出')window.empCallback=(...args)=>{cb(...args);let old=$('tl');if(old){old.outerHTML=targetSelect('tl')}}};
+function trailRows(){return moveRows(movementList().filter(m=>movementFilter(m,trailFilter,moveQuery)))}
+function refreshTrail(){if($('trailRecords'))$('trailRecords').innerHTML=trailRows()}
+historyPage=function(){let ss=Object.values(db.sessions).filter(s=>s.unit===unit).sort((a,b)=>b.start.localeCompare(a.start)),done=ss.filter(s=>s.status==='已完成');return title('追蹤歷程','點班核對結果、異常歷史及借還／送修歷程')+`<h2 class="section">點班紀錄</h2><div class="toolbar">${btn('全部結果',"historyAb=false;render()",historyAb?'ghost':'primary')}${btn('只看異常',"historyAb=true;render()",historyAb?'primary':'ghost')}</div>`+table(['日期','班別','組別','人員','完成時間','核對結果','操作'],done.filter(s=>!historyAb||s.result?.some(r=>r.ab)).map(s=>[esc(s.day),esc(s.shift),esc(s.group),esc(s.name),esc(s.end||'—'),s.result?.some(r=>r.ab)?pill('異常 '+s.result.filter(r=>r.ab).length+' 項','pill-bad'):pill('數量相符／已記錄','pill-ok'),btn('查看結果',`detailSession(${js([s.unit,s.day,s.shift,s.group].join('|'))})`,'sm')]))+(role!=='nurse'&&ss.some(s=>s.status!=='已完成')?`<details><summary>未完成點班／負責人移轉</summary>${table(['日期','班別','組別','人員','操作'],ss.filter(s=>s.status!=='已完成').map(s=>[esc(s.day),esc(s.shift),esc(s.group),esc(s.name),btn('移轉',`transfer(${js([s.unit,s.day,s.shift,s.group].join('|'))})`,'sm')]))}</details>`:'')+`<h2 class="section">異常歷史</h2><div class="search-box"><input value="${esc(caseQuery)}" placeholder="搜尋異常物品" oninput="caseQuery=this.value;refreshCases()"></div><div id="caseHistory">${caseHistory(caseQuery)}</div><h2 class="section">借還／送修歷程</h2>${filterButtons(['全部','借還','借出','借入','送修'],'trailFilter',trailFilter)}<div class="search-box"><input value="${esc(moveQuery)}" placeholder="搜尋物品或設備編號" oninput="moveQuery=this.value;refreshTrail()"></div><div id="trailRecords">${trailRows()}</div>`};
+// Administrator-managed reasons; custom reasons are typed categories, not automatic movement actions.
+const kinds={short:'短缺',extra:'多出',status:'功能異常／未核對'};
+function reasonPage(){return title('異常原因設定','新增、編輯或停用護理師可選擇的原因；歷史點班保留原始文字。')+`<div class="toolbar">${btn('＋ 新增異常原因',"editReason('')",'primary')}</div>`+Object.entries(kinds).map(([k,n])=>`<h2 class="section">${n}</h2>`+table(['異常原因','處理方式','狀態','操作'],db.reasons.filter(r=>r.kind===k).map(r=>[esc(r.name),({none:'直接記錄',text:'需補充說明',lend:'借出登記',repair:'送修登記',incoming:'借入登記'})[r.action],statusPill(r.active?'啟用':'停用'),btn('編輯',`editReason(${js(r.id)})`,'sm')]))).join('')}
+function editReason(id){let r=db.reasons.find(x=>x.id===id)||{name:'',kind:'short',action:'none',active:true};modal(`<h2>${id?'編輯':'新增'}異常原因</h2>${field('類別',`<select id="rk" ${id?'disabled':''}>${Object.entries(kinds).map(([k,n])=>`<option value="${k}" ${r.kind===k?'selected':''}>${n}</option>`).join('')}</select>`)}${field('原因名稱',inp('rn',r.name))}${['none','text'].includes(r.action)?`<label class="chk-chip"><input id="rx" type="checkbox" ${r.action==='text'?'checked':''}>需輸入補充說明</label>`:'<p class="muted">此為系統異動原因，保留既有登記流程。</p>'}<label class="chk-chip"><input id="ra" type="checkbox" ${r.active?'checked':''}>啟用</label><div class="dlg-actions">${btn('取消','closeD()','ghost')}${btn('儲存',`saveReason(${js(id)})`,'primary')}</div>`)}
+function saveReason(id){let name=$('rn').value.trim(),kind=$('rk').value,r=db.reasons.find(x=>x.id===id),active=$('ra').checked;if(!name||db.reasons.some(x=>x.id!==id&&x.kind===kind&&x.name===name))return notify('請輸入不重複的原因名稱');if(!active&&!db.reasons.some(x=>x.id!==id&&x.kind===kind&&x.active))return notify('每個類別至少保留一個可選原因');if(r)Object.assign(r,{name,active,action:$('rx')?($('rx').checked?'text':'none'):r.action});else db.reasons.push({id:uid(),name,kind,active,action:$('rx').checked?'text':'none'});log('異常原因設定',name,'管理者');closeD();render()}
+// Controlled hospital search and equipment cards.
+const oldEditCatalog=editCatalog,oldSaveCatalog=saveCatalog;
+editCatalog=function(id){oldEditCatalog(id);let c=db.catalog.find(x=>x.id===id);$('dlg').querySelector('.dlg-actions').insertAdjacentHTML('beforebegin',`<label class="chk-chip"><input id="catOpen" type="checkbox" ${c?.open?'checked':''}>開放全院查詢</label>`)};
+saveCatalog=function(id){let open=$('catOpen').checked,name=$('catname').value.trim();oldSaveCatalog(id);if(!$('dlg').open){let c=db.catalog.find(x=>x.id===id)||db.catalog.find(x=>x.name===name);if(c){c.open=open;save();render()}}};
+function toggleCatalog(id,on){let c=db.catalog.find(x=>x.id===id);c.open=on;log('全院查詢開放設定',c.name+' '+(on?'開放':'關閉'),'管理者');render()}
+dictionaryPage=function(){return title('全院物品字典','共用名稱與別名對照；只有開放項目會出現在全院查詢。')+`<div class="toolbar">${btn('新增共用名稱',"editCatalog('')",'primary')}</div>`+table(['共用名稱','搜尋別名','全院查詢','操作'],db.catalog.map(c=>[esc(c.name),esc(c.aliases.join('、')),`<label class="chk-chip"><input type="checkbox" ${c.open?'checked':''} onchange="toggleCatalog(${js(c.id)},this.checked)">${c.open?'開放':'關閉'}</label>`,btn('編輯',`editCatalog(${js(c.id)})`,'sm')]))+`<h2 class="section">尚未對應的單位名稱</h2>`+table(['單位','名稱'],Object.entries(db.units).flatMap(([u,v])=>v.items.filter(i=>!catalogFor(i)).map(i=>[esc(u),esc(i.name)])))};
+function equipmentIcon(c){let path=c.id==='cat_pump'?'M15 5h22v42H15z M19 10h14v12H19z M21 30h10m-5-5v10 M26 47v5':c.id==='cat_air'?'M5 22l34-9 12 15-35 13z M10 28l35-9 M15 34l35-9 M20 18l12 15 M28 16l12 15 M5 42v6m46-15v6':c.id==='cat_ekg'?'M4 8h44v32H4z M8 24h8l4-6 5 13 5-18 4 11h10 M26 40v8 M16 48h20':'M8 8h36v36H8z M26 16v20 M16 26h20';return `<svg viewBox="0 0 56 56" aria-hidden="true"><path d="${path}"/></svg>`}
+function netMatches(){let q=normName(filter);return db.catalog.filter(c=>c.open&&(!q||[c.name,...c.aliases,...Object.values(db.units).flatMap(u=>u.items.filter(i=>catalogFor(i)?.id===c.id).map(i=>i.name))].some(n=>normName(n).includes(q))))}
+function networkSearch(){let hits=netMatches();if(filter.trim()&&hits.length===1)netCat=hits[0].id;else netCat='';refreshNetwork()}
+function selectNet(id){netCat=id;render()}
+networkPage=function(){if(!db.catalog.some(c=>c.id===netCat&&c.open))netCat='';return title('全院查詢','查詢最近確認未在病室的設備；不代表可直接借用。')+`<div class="row" style="margin-bottom:14px"><div class="grow search-box" style="margin:0"><input id="networkQuery" placeholder="搜尋儀器名稱或別名" value="${esc(filter)}" oninput="filter=this.value;netCat='';refreshNetwork()" onkeydown="if(event.key==='Enter')networkSearch()"></div>${btn('搜尋','networkSearch()','primary')}</div><div id="networkResults">${networkResults()}</div>`};
+networkResults=function(){let c=db.catalog.find(x=>x.id===netCat&&x.open);if(!c){let hits=netMatches();return hits.length?`<div class="card-grid">${hits.map(c=>`<button class="equip-card" onclick="selectNet(${js(c.id)})">${equipmentIcon(c)}<b>${esc(c.name)}</b><small>查看各單位</small></button>`).join('')}</div>`:card('<p class="muted">沒有符合且已開放查詢的項目</p>')}
+ let units=Object.entries(db.units).map(([un,u])=>{let items=u.items.filter(i=>i.active&&catalogFor(i)?.id===c.id),parts=[];for(let i of items){let last=Object.values(db.sessions).filter(s=>s.unit===un&&s.status==='已完成'&&s.result?.some(r=>r.i.id===i.id)).sort((a,b)=>(b.end||'').localeCompare(a.end||''))[0];let changed=last&&db.moves.some(m=>m.unit===un&&m.item===i.id&&(m.time>=last.end||(m.returnTime||'')>=last.end));let tracked=last&&db.cases.some(x=>x.unit===un&&x.item===i.id&&x.history.some(h=>h.time>=last.end&&/^(找到|借出|送修) /.test(h.text)));let scanned=last&&db.logs.some(l=>l.unit===un&&l.time>=last.end&&l.action==='掃描位置確認'&&u.devices.some(d=>d.item===i.id&&l.detail.startsWith(d.id+' ')));let r=last?.result.find(r=>r.i.id===i.id);let reliable=last&&!changed&&!tracked&&!scanned;let rows=reliable?Object.values(last.rows).filter(r=>r.item===i.id&&r.ok):[];let pub=rows.filter(r=>(u.roomTypes?.[r.loc]||((u.beds[r.loc]||[]).length?'multi':r.loc.endsWith('房')?'single':'area'))==='area');parts.push({i,last,count:reliable?pub.reduce((n,r)=>n+r.q,0):null,pub,room:reliable?rows.filter(r=>!pub.includes(r)).reduce((n,r)=>n+r.q,0):null,out:db.moves.filter(m=>m.unit===un&&m.item===i.id&&!m.closed&&['借出','送修'].includes(m.type)).reduce((n,m)=>n+m.qty,0)})}return {un,parts,count:parts.length?parts.some(p=>p.count===null)?null:parts.reduce((n,p)=>n+p.count,0):0}}).sort((a,b)=>(b.count===null?0.5:b.count)-(a.count===null?0.5:a.count)||Number(b.parts.length>0)-Number(a.parts.length>0));
+ return `<div class="row" style="margin-bottom:12px">${btn('返回設備清單',"netCat='';filter='';render()",'ghost')}<h2 style="margin:0">${esc(c.name)}</h2></div><div class="card-grid">${units.map(h=>card(`<div class="row between"><h3>${esc(h.un)}</h3>${h.count===null?pill('尚待核對','pill-warn'):pill('未在病室 '+h.count,h.count?'pill-ok':'')}</div>${h.parts.length?h.parts.map(p=>`<div style="margin-top:8px"><b>${esc(p.i.name)}</b><p class="muted">應有 ${p.i.qty} · 病室內 ${p.room??'—'} · 借出／送修 ${p.out}</p>${p.pub.filter(r=>r.q>0).map(r=>`<p>${esc(r.loc)}：${r.q} ${esc(p.i.unit)}</p>`).join('')}<small>${p.last?'最近點班：'+esc(p.last.end):'尚無已完成點班'}</small>${p.count===null?'<p class="muted">尚未核對或點班後有異動</p>':''}</div>`).join(''):'<p class="muted">本單位尚未設定此設備</p>'}`)).join('')}</div>`};
+const oldGo=go;go=function(p){if(p==='network')netCat='';if(p==='count')countQuery='';oldGo(p)};
+// Keep home, search, and history borrowing displays consistent with movement records.
+const oldSearchPage=searchPage;searchPage=function(){let html=oldSearchPage();let incoming=incomingMoves();return html+(incoming.length?`<h2 class="section">其他單位借入</h2>`+incoming.map(m=>card(`<div class="row between"><b>${esc(m.name)}</b>${pill('借入 '+m.qty,'pill-info')}</div><p>來源：${esc(m.unit)} · ${esc(m.borrowLoc||'位置尚未登記')}</p>${btn('追蹤歷程',`moveTrail(${js(m.id)})`,'sm ghost')}`)).join(''):'')};
+init14();
+
+render();
+</script>
+</body>
+</html>
